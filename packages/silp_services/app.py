@@ -21,7 +21,7 @@ from ulid import ULID
 from silp_adapters.artifacts import ArtifactNotFound, LocalArtifactStore
 from silp_adapters.documents import DocumentError, sniff
 from silp_core.clock import Clock, SimClock
-from silp_core.errors import Conflict, InvalidRequest, NotFound, PermissionDenied, TrustError
+from silp_core.errors import Conflict, InvalidRequest, NotFound, PermissionDenied
 from silp_core.events import EventStore, NewEvent, StoredEvent
 from silp_core.executor import ApprovalService
 from silp_core.planner import PlanningService
@@ -410,6 +410,15 @@ class SilpApp:
         assert fresh is not None  # noqa: S101 - it existed a moment ago
         return _approval(fresh)
 
+    async def get_approval(self, who: Principal, approval_id: str) -> dict[str, Any]:
+        """One approval, if the caller may see the project it belongs to."""
+        async with self.sessions() as session:
+            approval = await session.get(Approval, approval_id)
+            job = await session.get(Job, approval.job_id) if approval else None
+        if approval is None or job is None or not await self._can_view(who, job.project_id):
+            raise NotFound(f"approval {approval_id} not found")
+        return _approval(approval)
+
     async def request_action(self, who: Principal, job_id: str, action: str) -> dict[str, Any]:
         """Ask for an irreversible action on a job. Opens approvals; never executes anything."""
         job = await self._job_for(who, job_id)
@@ -518,8 +527,22 @@ class SilpApp:
             raise PermissionDenied(
                 f"{name} is irreversible: ask for it with request_action so a human approves it"
             )
-        if job_id is not None:
+        upstream: dict[str, SilpEnvelope] = {}
+        if job_id is not None:  # skills that compare or check results read the job's finished tasks
             await self._job_for(who, job_id)
+            async with self.sessions() as session:
+                finished = (
+                    await session.scalars(
+                        select(Task)
+                        .where(Task.job_id == job_id, Task.status == "done")
+                        .order_by(Task.created_at, Task.id)
+                    )
+                ).all()
+            upstream = {
+                t.id: SilpEnvelope.model_validate(t.output_envelope_json)
+                for t in finished
+                if t.output_envelope_json
+            }
         try:
             inp: BaseModel = skill.input_model.model_validate(payload)
         except ValidationError as exc:
@@ -532,12 +555,10 @@ class SilpApp:
             job_id=job_id or "adhoc",
             task_id=str(ULID()),
             idempotency_key=trace,
+            upstream=upstream,
         )
         env = await skill.run(ctx, inp)
-        try:
-            enforce_citations(env)
-        except TrustError as exc:
-            raise InvalidRequest(f"{name} returned an uncited result: {exc}", status=500) from exc
+        enforce_citations(env)  # a skill that breaks the trust rules is a server fault
         env = apply_handoff_policy(env, threshold=self.confidence_threshold)
         await self.store.append(
             NewEvent(

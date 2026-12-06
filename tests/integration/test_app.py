@@ -256,3 +256,23 @@ async def test_a_requested_po_waits_for_the_right_human_and_then_goes_out_once(
     assert len(r.rig.mail.sent()) == 1
     with pytest.raises(Conflict, match="already happened"):
         await r.app.request_action(svc, JOB, "issue_po")
+
+
+async def test_a_skill_run_on_a_job_sees_that_jobs_finished_results(
+    sessions: async_sessionmaker[AsyncSession], tmp_path: Path
+) -> None:
+    from support import T1
+    from support_rig import tasks_of
+    from support_skills import ReadsUpstreamSkill
+
+    r = AppRig(sessions, tmp_path, [EchoSkill("producer"), ReadsUpstreamSkill("consumer")])
+    await create_job(r.rig.store, tasks_of((T1, "producer", [])))
+    await r.rig.drain()
+    pm = await r.principal("project_manager")
+    seen = await r.app.run_skill(pm, "consumer", {}, JOB)
+    assert seen["data"]["value"] == "x"  # the producer's value reached it
+    alone = await r.app.run_skill(pm, "consumer", {})
+    assert alone["data"]["value"] == "none"  # without a job there is nothing upstream
+    scoped = await r.principal("service", scope=("01OTHER",))
+    with pytest.raises(NotFound):
+        await r.app.run_skill(scoped, "consumer", {}, JOB)
