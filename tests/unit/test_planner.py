@@ -180,5 +180,5 @@ def test_the_model_sees_task_input_as_json_text_and_we_read_it_back() -> None:
                     "input": '{"project_id": "P1"}'}]}
     )  # fmt: skip
     assert draft.tasks[0].input == {"project_id": "P1"}
-    assert PlanDraft.model_validate({"tasks": [{"key": "t", "type": "extract_bom", "skill": "e",
-                                                "description": "x", "input": ""}]}).tasks[0].input == {}  # fmt: skip
+    blank = {"key": "t", "type": "extract_bom", "skill": "e", "description": "x", "input": ""}
+    assert PlanDraft.model_validate({"tasks": [blank]}).tasks[0].input == {}
