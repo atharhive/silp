@@ -69,7 +69,7 @@ async def test_a_site_engineer_only_sees_projects_they_belong_to(
 ) -> None:
     r = AppRig(sessions, tmp_path, [EchoSkill("echo")])
     eng = await r.principal("site_engineer")
-    with pytest.raises(PermissionDenied, match="own projects"):
+    with pytest.raises(NotFound):  # not "forbidden": that would confirm the project exists
         await r.app.get_project(eng, "01PROJ")
     assert await r.app.list_projects(eng) == []
 
