@@ -53,8 +53,17 @@ class Skill(Protocol):
     name: str
     version: str
     description: str
-    input_model: type[BaseModel]
-    output_model: type[BaseModel]
+
+    @property
+    def input_model(self) -> type[BaseModel]:
+        """Pydantic model the executor validates task input against."""
+        ...
+
+    @property
+    def output_model(self) -> type[BaseModel]:
+        """Pydantic model describing `data` in the envelope this skill returns."""
+        ...
+
     irreversible: bool
     approval_action: str | None
     allowed_tools: list[str]

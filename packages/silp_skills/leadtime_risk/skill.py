@@ -18,6 +18,7 @@ class LeadTimeInput(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
     required_on_site_date: date
+    line_dates: dict[str, date] = Field(default_factory=dict)  # per-line dates from the schedule
     line_ids: list[str] | None = None
 
 
@@ -65,17 +66,12 @@ class LeadTimeRiskSkill:
             for item in quote.items:
                 if wanted is not None and item.line_id not in wanted:
                     continue
-                r = assess(
-                    item.line_id,
-                    quote.vendor_id,
-                    item.lead_time_days,
-                    inp.required_on_site_date,
-                    today,
-                )
+                required = inp.line_dates.get(item.line_id, inp.required_on_site_date)
+                r = assess(item.line_id, quote.vendor_id, item.lead_time_days, required, today)
                 cite = b.cite(
                     "calculation",
                     f"leadtime/{r.vendor_id}/{r.line_id}",
-                    f"slack = (required {inp.required_on_site_date} - {r.lead_time_days} days "
+                    f"slack = (required {required} - {r.lead_time_days} days "
                     f"= order by {r.order_by_date}) - today {today} = {r.slack_days} days",
                 )
                 b.claim(

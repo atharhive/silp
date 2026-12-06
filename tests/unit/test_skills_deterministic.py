@@ -146,3 +146,16 @@ async def test_leadtime_can_be_limited_to_some_lines_and_needs_quotes() -> None:
         context([]), LeadTimeInput(required_on_site_date=required)
     )
     assert empty.status == "needs_human"
+
+
+async def test_leadtime_uses_a_line_specific_date_from_the_schedule_when_given() -> None:
+    quotes = quote_env("A", "Acme", [quote_item("L1", 1, "MT", 5), quote_item("L2", 1, "MT", 5)])
+    today = context().clock.now().date()
+    inp = LeadTimeInput(
+        required_on_site_date=today + timedelta(days=30),  # the default: plenty of time
+        line_dates={"L2": today + timedelta(days=2)},  # but L2 is needed in 2 days
+    )
+    env = await LeadTimeRiskSkill().run(context([quotes]), inp)
+    levels = {r["line_id"]: (r["slack_days"], r["level"]) for r in env.data["risks"]}
+    assert levels == {"L1": (25, "low"), "L2": (-3, "critical")}
+    assert "required " + str(today + timedelta(days=2)) in env.citations[1].snippet
