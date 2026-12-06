@@ -1,0 +1,56 @@
+{
+  "additionalProperties": false,
+  "description": "A pointer to the evidence behind a claim.",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "document",
+        "url",
+        "event",
+        "calculation"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "ref": {
+      "description": "Document/page, event id, or calculation name with its inputs.",
+      "title": "Ref",
+      "type": "string"
+    },
+    "retrieved_at": {
+      "format": "date-time",
+      "title": "Retrieved At",
+      "type": "string"
+    },
+    "snippet": {
+      "description": "Verbatim text from the source that supports the claim.",
+      "title": "Snippet",
+      "type": "string"
+    },
+    "url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Url"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "ref",
+    "snippet",
+    "retrieved_at"
+  ],
+  "title": "Citation",
+  "type": "object"
+}

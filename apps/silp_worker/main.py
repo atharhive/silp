@@ -1,0 +1,54 @@
+"""Worker process: executes tasks and does the periodic housekeeping."""
+
+import asyncio
+import contextlib
+import logging
+import signal
+
+from silp_core.executor import ApprovalService
+from silp_services.runtime import Runtime, Settings, build_runtime
+
+log = logging.getLogger("silp.worker")
+HOUSEKEEPING_SECONDS = 30.0
+
+
+async def housekeeping(
+    approvals: ApprovalService, escalation_hours: int, stop: asyncio.Event, every: float
+) -> None:
+    """Escalate approvals nobody answered. A failure is logged and tried again next round."""
+    while not stop.is_set():
+        try:
+            moved = await approvals.escalate_overdue(escalation_hours)
+            if moved:
+                log.info("escalated %d overdue approval(s) to an admin", moved)
+        except Exception:
+            log.exception("approval escalation failed")
+        with contextlib.suppress(TimeoutError):
+            await asyncio.wait_for(stop.wait(), timeout=every)
+
+
+async def run_worker(rt: Runtime, stop: asyncio.Event) -> None:
+    """Run until `stop` is set; in-flight work gets a short drain, the rest is resumed later."""
+    escalation = rt.policy_config.escalation_hours
+    side = asyncio.create_task(housekeeping(rt.approvals, escalation, stop, HOUSEKEEPING_SECONDS))
+    try:
+        await rt.executor.run(stop)
+    finally:
+        stop.set()
+        await side
+
+
+async def main() -> None:
+    """Entry point: `python -m silp_worker`."""
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    rt = build_runtime(Settings.from_env())
+    stop = asyncio.Event()
+    loop = asyncio.get_running_loop()
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(sig, stop.set)
+    log.info("worker started (model ready: %s)", rt.model_ready)
+    try:
+        await run_worker(rt, stop)
+    finally:
+        await rt.aclose()
+        log.info("worker stopped")

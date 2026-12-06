@@ -1,0 +1,17 @@
+Dear {{ vendor_name }},
+
+{{ project_name }} is looking for a quotation for the materials below, to be delivered to {{ delivery_location }} by {{ required_by }}.
+
+{% for item in items %}
+{{ item.line_id }}. {{ item.description }}{% if item.spec %} ({{ item.spec }}){% endif %}: {{ item.quantity }} {{ item.unit }}
+{% endfor %}
+
+Please reply with, for each line: unit price and the unit it applies to, GST %, freight, and lead time in days. Please also state how long the quote is valid and anything it excludes.
+{% if notes %}
+
+{{ notes }}
+{% endif %}
+
+Regards,
+{{ contact_name }}
+{{ project_name }}

@@ -1,0 +1,77 @@
+[project]
+name = "silp"
+version = "0.0.0"
+description = "Silp: an autonomous procurement teammate for construction sites."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = [
+    "aiogram>=3.34.0",
+    "aiosqlite>=0.22.1",
+    "alembic>=1.20.1",
+    "fastapi>=0.165.2",
+    "greenlet>=3.5.6",
+    "httpx>=0.29.0",
+    "httpx2>=2.18.0",
+    "jinja2>=3.1.6",
+    "mcp>=2.3.0",
+    "openpyxl>=3.1.5",
+    "pdfplumber>=0.11.11",
+    "pydantic>=2.14.4",
+    "python-multipart>=0.0.34",
+    "python-ulid>=4.2.0",
+    "pyyaml>=6.0.4",
+    "rapidfuzz>=3.14.7",
+    "sqlalchemy>=2.1.10",
+    "uvicorn[standard]>=0.55.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "pytest-cov>=5.0",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "import-linter>=2.1",
+    "types-pyyaml>=6.0.12.20261206",
+    "reportlab>=5.1.3",
+    "types-openpyxl>=3.1.5.20261204",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["packages", "apps", "examples", "tests"]
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF", "ASYNC"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["packages", "apps", "examples"]
+mypy_path = "packages:apps:examples"
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = ["pdfplumber", "pdfplumber.*", "reportlab", "reportlab.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["packages", "apps", "examples", "tests"]
+markers = ["live: calls real models or networks; excluded from default CI"]
+addopts = "-m 'not live'"
+
+[tool.coverage.run]
+source = ["packages"]

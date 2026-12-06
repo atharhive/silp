@@ -1,0 +1,292 @@
+{
+  "$defs": {
+    "Citation": {
+      "additionalProperties": false,
+      "description": "A pointer to the evidence behind a claim.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "document",
+            "url",
+            "event",
+            "calculation"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "ref": {
+          "description": "Document/page, event id, or calculation name with its inputs.",
+          "title": "Ref",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "snippet": {
+          "description": "Verbatim text from the source that supports the claim.",
+          "title": "Snippet",
+          "type": "string"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "ref",
+        "snippet",
+        "retrieved_at"
+      ],
+      "title": "Citation",
+      "type": "object"
+    },
+    "Claim": {
+      "additionalProperties": false,
+      "description": "A statement about a value in `data`, linked to at least one citation.",
+      "properties": {
+        "citation_ids": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Citation Ids",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "path": {
+          "description": "Simple JSONPath into `data`, e.g. $.recommendation.vendor_id.",
+          "title": "Path",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "path",
+        "text",
+        "citation_ids"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "ConfidenceBreakdown": {
+      "additionalProperties": false,
+      "description": "Inputs to the confidence score, each in [0, 1].",
+      "properties": {
+        "grounding": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Grounding",
+          "type": "number"
+        },
+        "parse_quality": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Parse Quality",
+          "type": "number"
+        },
+        "self_consistency": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Self Consistency",
+          "type": "number"
+        },
+        "source_coverage": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Source Coverage",
+          "type": "number"
+        }
+      },
+      "required": [
+        "source_coverage",
+        "grounding",
+        "self_consistency",
+        "parse_quality"
+      ],
+      "title": "ConfidenceBreakdown",
+      "type": "object"
+    },
+    "Handoff": {
+      "additionalProperties": false,
+      "description": "A specific question for a human, raised when Silp should not proceed alone.",
+      "properties": {
+        "options": {
+          "items": {
+            "type": "string"
+          },
+          "minItems": 1,
+          "title": "Options",
+          "type": "array"
+        },
+        "question": {
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "options"
+      ],
+      "title": "Handoff",
+      "type": "object"
+    },
+    "Usage": {
+      "additionalProperties": false,
+      "description": "Model usage for the call that produced the envelope.",
+      "properties": {
+        "completion_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Completion Tokens",
+          "type": "integer"
+        },
+        "cost_inr": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Cost Inr",
+          "type": "number"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "latency_ms": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Latency Ms",
+          "type": "integer"
+        },
+        "model": {
+          "default": "",
+          "title": "Model",
+          "type": "string"
+        },
+        "prompt_tokens": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Prompt Tokens",
+          "type": "integer"
+        }
+      },
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Structured, cited, confidence-scored result of a skill call.",
+  "properties": {
+    "citations": {
+      "items": {
+        "$ref": "#/$defs/Citation"
+      },
+      "title": "Citations",
+      "type": "array"
+    },
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/Claim"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "confidence_breakdown": {
+      "$ref": "#/$defs/ConfidenceBreakdown"
+    },
+    "data": {
+      "additionalProperties": true,
+      "title": "Data",
+      "type": "object"
+    },
+    "handoff": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Handoff"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "skill": {
+      "title": "Skill",
+      "type": "string"
+    },
+    "skill_version": {
+      "title": "Skill Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "partial",
+        "needs_human",
+        "error"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "trace_id": {
+      "title": "Trace Id",
+      "type": "string"
+    },
+    "usage": {
+      "$ref": "#/$defs/Usage"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    }
+  },
+  "required": [
+    "skill",
+    "skill_version",
+    "trace_id",
+    "status",
+    "confidence",
+    "confidence_breakdown"
+  ],
+  "title": "SilpEnvelope",
+  "type": "object"
+}

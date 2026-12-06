@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "description": "A statement about a value in `data`, linked to at least one citation.",
+  "properties": {
+    "citation_ids": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Citation Ids",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "path": {
+      "description": "Simple JSONPath into `data`, e.g. $.recommendation.vendor_id.",
+      "title": "Path",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "path",
+    "text",
+    "citation_ids"
+  ],
+  "title": "Claim",
+  "type": "object"
+}

@@ -1,0 +1,15 @@
+# Per-skill tuning (PRD 8, 10.3). Confidence weights need not sum to 1; they are normalised.
+
+confidence_weights:
+  default:         { source_coverage: 0.3, grounding: 0.3, self_consistency: 0.2, parse_quality: 0.2 }
+  bom_extractor:   { source_coverage: 0.2, grounding: 0.3, self_consistency: 0.2, parse_quality: 0.3 }
+  vendor_discovery: { source_coverage: 0.3, grounding: 0.4, self_consistency: 0.1, parse_quality: 0.2 }
+  bid_leveler:     { source_coverage: 0.3, grounding: 0.2, self_consistency: 0.1, parse_quality: 0.4 }
+
+bid_leveler:
+  weights: { price: 0.5, lead_time: 0.3, reliability: 0.2 }
+  # Two vendors this close in score are flagged as a near tie in the rationale.
+  near_tie_margin: 0.02
+
+vendor_discovery:
+  max_pages_per_query: 5
