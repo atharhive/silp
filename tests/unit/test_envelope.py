@@ -4,9 +4,9 @@ import json
 from pathlib import Path
 
 import pytest
-from envelope_factory import make_citation, make_envelope
 from pydantic import ValidationError
 
+from envelope_factory import make_citation, make_envelope
 from silp_schemas import Claim, Handoff
 from silp_schemas.export import render_schemas
 
