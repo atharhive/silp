@@ -26,6 +26,11 @@ const SPECS: Record<string, StatusSpec> = {
   approved: { tone: "success", label: "Approved" },
   rejected: { tone: "danger", label: "Rejected" },
   escalated: { tone: "warning", label: "Escalated" },
+  // invented skills
+  pending_approval: { tone: "warning", label: "Waiting for an admin" },
+  active: { tone: "success", label: "Active" },
+  rejected_by_scan: { tone: "danger", label: "Refused by the safety scan" },
+  tests_failed: { tone: "danger", label: "Tests failed" },
   // trust
   ok: { tone: "success", label: "OK" },
   error: { tone: "danger", label: "Error" },
