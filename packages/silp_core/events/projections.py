@@ -168,6 +168,14 @@ async def _approval_decided(session: AsyncSession, event: StoredEvent) -> None:
     approval.updated_at = event.ts_sim
 
 
+async def _approval_escalated(session: AsyncSession, event: StoredEvent) -> None:
+    approval = await session.get(Approval, event.payload["approval_id"])
+    if approval is None or approval.status != "pending":
+        raise ProjectionError(f"approval {event.payload['approval_id']} is not pending")
+    approval.required_role = event.payload["required_role"]
+    approval.updated_at = event.ts_sim
+
+
 HANDLERS: dict[str, Handler] = {
     "job_created": _job_created,
     "job_status_changed": _job_status_changed,
@@ -177,6 +185,7 @@ HANDLERS: dict[str, Handler] = {
     "task_lease_expired": _task_lease_expired,
     "approval_requested": _approval_requested,
     "approval_decided": _approval_decided,
+    "approval_escalated": _approval_escalated,
 }
 
 
