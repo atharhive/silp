@@ -7,8 +7,13 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ["scripts/**/*.mjs", "*.config.{js,ts}"],
-    languageOptions: { globals: { console: "readonly", process: "readonly", URL: "readonly" } },
+    files: ["scripts/**/*.mjs", "e2e/**/*.mjs", "*.config.{js,ts}"],
+    languageOptions: {
+      globals: {
+        console: "readonly", process: "readonly", URL: "readonly",
+        localStorage: "readonly", sessionStorage: "readonly", // the audit script runs code in the page
+      },
+    },
   },
   {
     plugins: { "react-hooks": reactHooks },

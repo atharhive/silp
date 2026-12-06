@@ -63,4 +63,4 @@ web-lint:
 # Browser tests: builds the app, starts a fresh seeded Silp, drives it in Chromium.
 # First time: cd apps/web && pnpm exec playwright install chromium
 web-e2e: web-build
-	cd apps/web \&\& pnpm e2e
+	cd apps/web && pnpm e2e
