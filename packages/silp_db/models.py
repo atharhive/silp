@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from typing import Any, ClassVar
 
 from sqlalchemy import (
+    DDL,
     JSON,
     BigInteger,
     Boolean,
@@ -15,6 +16,7 @@ from sqlalchemy import (
     String,
     Text,
     TypeDecorator,
+    event,
 )
 from sqlalchemy.dialects import sqlite
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -251,3 +253,15 @@ class ApiKey(TimestampMixin, Base):
     hash: Mapped[str] = mapped_column(String(128), unique=True)
     role: Mapped[str] = mapped_column(String(32))
     project_scope_json: Mapped[list[Any]] = mapped_column(JSON, default=list)
+
+
+# Append-only is enforced by the database, not by convention (ADR 0002).
+EVENTS_IMMUTABLE_SQL = (
+    "CREATE TRIGGER events_no_update BEFORE UPDATE ON events "
+    "BEGIN SELECT RAISE(ABORT, 'events are append-only'); END",
+    "CREATE TRIGGER events_no_delete BEFORE DELETE ON events "
+    "BEGIN SELECT RAISE(ABORT, 'events are append-only'); END",
+)
+for _stmt in EVENTS_IMMUTABLE_SQL:
+    _ddl = DDL(_stmt)  # type: ignore[no-untyped-call]
+    event.listen(Event.__table__, "after_create", _ddl.execute_if(dialect="sqlite"))
