@@ -1,0 +1,47 @@
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { SkeletonRows } from "@/design";
+import { useAuth } from "@/lib/auth";
+import { LiveProvider } from "@/lib/live";
+import { ProjectProvider } from "@/lib/project";
+import { Shell } from "@/layout/Shell";
+import { Login } from "@/pages/Login";
+import { NotFound } from "@/pages/NotFound";
+import { Overview } from "@/pages/Overview";
+
+function RequireAuth({ children }: { children: React.ReactNode }) {
+  const { status } = useAuth();
+  const location = useLocation();
+  if (status === "loading") {
+    return (
+      <div className="mx-auto max-w-sm pt-24">
+        <SkeletonRows rows={3} />
+      </div>
+    );
+  }
+  if (status === "signed-out") {
+    return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  }
+  return <>{children}</>;
+}
+
+export function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route
+        element={
+          <RequireAuth>
+            <LiveProvider>
+              <ProjectProvider>
+                <Shell />
+              </ProjectProvider>
+            </LiveProvider>
+          </RequireAuth>
+        }
+      >
+        <Route index element={<Overview />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  );
+}
