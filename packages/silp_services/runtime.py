@@ -40,9 +40,11 @@ from silp_core.llm import CallContext, Structured
 from silp_core.planner import Planner, PlanningService
 from silp_core.policy import PolicyEngine
 from silp_db.engine import create_all, create_engine, session_factory
+from silp_forge.author import LlmAuthor
 from silp_services.admin import AdminService
 from silp_services.app import SilpApp
 from silp_services.auth import Authenticator
+from silp_services.forge import ForgeService
 from silp_services.ratelimit import RateLimiter
 from silp_skills.config import load_skills_config
 from silp_skills.registry import build_registry
@@ -60,6 +62,7 @@ class Settings:
     config_dir: Path = Path("config")
     policy_file: Path = Path("var/policy.yaml")  # approval limits edited in the app
     vendor_registry: Path = Path("data/samples/vendors/registry.yaml")
+    forge_dir: Path = Path("var/invented")  # invented skill packages
     web_dir: Path | None = None  # the built Command Center (apps/web/dist), served at /app/
     model_profile: str = "cloud"
     sim_mode: bool = False
@@ -81,6 +84,7 @@ class Settings:
             config_dir=Path(e.get("SILP_CONFIG_DIR", str(defaults.config_dir))),
             policy_file=Path(e.get("SILP_POLICY_FILE", str(defaults.policy_file))),
             vendor_registry=Path(e.get("SILP_VENDOR_REGISTRY", str(defaults.vendor_registry))),
+            forge_dir=Path(e.get("SILP_FORGE_DIR", str(defaults.forge_dir))),
             web_dir=Path(e["SILP_WEB_DIR"]) if e.get("SILP_WEB_DIR") else None,
             model_profile=e.get("SILP_MODEL_PROFILE", defaults.model_profile),
             sim_mode=e.get("SILP_SIM_MODE", "false").lower() in ("1", "true", "yes"),
@@ -121,6 +125,7 @@ class Runtime:
     store: EventStore
     policy: PolicyEngine
     app: SilpApp
+    forge: ForgeService
     admin: AdminService
     limiter: RateLimiter
     approvals: ApprovalService
@@ -248,6 +253,14 @@ def build_runtime(settings: Settings, *, clock: Clock | None = None) -> Runtime:
         store=store,
         policy=policy,
         app=app,
+        forge=ForgeService(
+            sessions,
+            store,
+            clock,
+            skills,
+            settings.forge_dir,
+            LlmAuthor(model) if model_ready else None,
+        ),
         admin=AdminService(sessions, clock, policy, auth),
         limiter=RateLimiter(clock, limit=settings.rate_limit_per_minute),
         approvals=approvals,

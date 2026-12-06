@@ -24,6 +24,7 @@ from silp_services.admin import AdminService
 from silp_services.app import MAX_UPLOAD_BYTES, SilpApp
 from silp_services.auth import Principal
 from silp_services.console import ConsoleService
+from silp_services.forge import ForgeService
 from silp_services.ratelimit import RateLimited, RateLimiter
 
 PROBLEM = "application/problem+json"
@@ -91,6 +92,17 @@ class PolicyEdit(_Body):
     first_time_vendor_role: str = "project_manager"
 
 
+class InventionRequest(_Body):
+    description: str = Field(min_length=5, max_length=2000)
+    example_input: dict[str, Any] = Field(default_factory=dict)
+    expected_output: str = Field(default="", max_length=2000)
+
+
+class InventionDecision(_Body):
+    approve: bool
+    reason: str | None = Field(default=None, max_length=1000)
+
+
 class SimClock(_Body):
     speed: float | None = Field(default=None, gt=0)
     jump_to: datetime | None = None
@@ -110,6 +122,7 @@ def create_api(
     *,
     ready: Callable[[], Awaitable[bool]] | None = None,
     lifespan: Callable[[FastAPI], AbstractAsyncContextManager[None]] | None = None,
+    forge: ForgeService | None = None,
 ) -> FastAPI:
     """Build the FastAPI application around a SilpApp."""
     console = ConsoleService(app)
@@ -277,6 +290,27 @@ def create_api(
     @v1.get("/skills")
     async def skills(p: Me) -> list[dict[str, Any]]:
         return app.list_skills()
+
+    def _forge() -> ForgeService:
+        if forge is None:
+            raise InvalidRequest("the Skill Forge is not available in this process", status=503)
+        return forge
+
+    @v1.get("/inventions")
+    async def inventions(p: Me) -> list[dict[str, Any]]:
+        return await _forge().list(p)
+
+    @v1.post("/inventions", status_code=201)
+    async def invent(body: InventionRequest, p: Me) -> dict[str, Any]:
+        return await _forge().invent(p, body.description, body.example_input, body.expected_output)
+
+    @v1.get("/inventions/{skill_id}")
+    async def invention(skill_id: str, p: Me) -> dict[str, Any]:
+        return await _forge().get(p, skill_id)
+
+    @v1.post("/inventions/{skill_id}/decide")
+    async def decide_invention(skill_id: str, body: InventionDecision, p: Me) -> dict[str, Any]:
+        return await _forge().decide(p, skill_id, body.approve, body.reason)
 
     @v1.get("/skills/{name}")
     async def skill(name: str, p: Me) -> dict[str, Any]:
