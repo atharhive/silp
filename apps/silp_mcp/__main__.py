@@ -32,7 +32,7 @@ async def serve_http() -> None:
     if os.environ.get("SILP_INIT_SCHEMA") == "1":  # dev convenience; production migrates
         await init_schema(rt)
     config = uvicorn.Config(
-        create_http_app(rt.app, limiter=rt.limiter),
+        create_http_app(rt.app, limiter=rt.limiter, allowed_hosts=rt.settings.allowed_hosts),
         host=os.environ.get("SILP_HOST", "127.0.0.1"),
         port=int(os.environ.get("SILP_MCP_PORT", "8082")),
     )
