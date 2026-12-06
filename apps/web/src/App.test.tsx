@@ -16,6 +16,8 @@ const base = {
   "GET /me": ME,
   "GET /projects": [{ id: "p1", name: "Block A", location: "Pune" }],
   "GET /stream/events": quiet,
+  "GET /overview": { now: "2026-12-06T10:30:00+00:00", active_jobs: [], jobs_total: 0, approvals_mine: [], spend_today_inr: 0, alerts: [] },
+  "GET /audit": [],
 };
 
 describe("signing in", () => {
@@ -40,7 +42,7 @@ describe("signing in", () => {
     await userEvent.type(await screen.findByLabelText("API key"), "silp_good");
     await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
     expect(await screen.findByRole("heading", { name: "Overview" })).toBeInTheDocument();
-    expect(screen.getByText("Signed in as Priya (Project manager)")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Priya/ })).toBeInTheDocument();
     expect(sessionStorage.getItem("silp.key")).toBe("silp_good");
   });
 

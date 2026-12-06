@@ -74,6 +74,7 @@ export interface Approval {
   decided_by: string | null;
   amount_limited: boolean;
   can_decide?: boolean;
+  project_id?: string | null;
 }
 
 export interface JobSummary {
@@ -103,12 +104,14 @@ export interface SilpEvent {
   task_id: string | null;
   ts: string;
   payload: Record<string, unknown>;
+  project_id?: string | null;
 }
 
 export interface Alert {
   seq: number;
   ts: string;
   job_id: string | null;
+  project_id?: string | null;
   severity: "attention" | "warning" | "danger";
   title: string;
 }

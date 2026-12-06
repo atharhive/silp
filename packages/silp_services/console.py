@@ -40,15 +40,16 @@ class ConsoleService:
         jobs = await app.list_jobs(who, None, 100)
         active = [j for j in jobs if j["status"] not in FINISHED]
         mine = await app.list_approvals(who, mine=True)
-        visible_ids = {j["id"] for j in jobs}
-        alerts = await self._alerts(who, visible_ids)
+        project_of = {j["id"]: j["project_id"] for j in jobs}
+        alerts = await self._alerts(who, set(project_of))
         return {
             "now": app.clock.now().isoformat(),
             "active_jobs": active,
             "jobs_total": len(jobs),
-            "approvals_mine": mine,
+            # Each carries its project so the page can follow the project switcher.
+            "approvals_mine": [{**a, "project_id": project_of.get(a["job_id"])} for a in mine],
             "spend_today_inr": await self._spend_today(who),
-            "alerts": alerts,
+            "alerts": [{**a, "project_id": project_of.get(a["job_id"])} for a in alerts],
         }
 
     async def _spend_today(self, who: Principal) -> float:
@@ -93,7 +94,8 @@ class ConsoleService:
     ) -> list[dict[str, Any]]:
         """Events the caller may see, newest first. Admins also see system events."""
         limit = min(max(limit, 1), 1000)
-        seen: dict[str, bool] = {}
+        project_of: dict[str, str | None] = {}
+        may_view: dict[str, bool] = {}
         out: list[dict[str, Any]] = []
         cursor = before_seq
         for _ in range(20):  # looks through at most 20 pages, so a rare filter cannot run forever
@@ -104,16 +106,29 @@ class ConsoleService:
                 break
             for e in page:
                 cursor = e.seq
-                if await self._audit_visible(who, e, seen):
-                    out.append(_event(e))
+                project_id = await self._project_for(e, project_of)
+                if project_id is None:  # system events: admins with an unrestricted key only
+                    visible = who.role == "admin" and not who.project_scope
+                else:
+                    if project_id not in may_view:
+                        may_view[project_id] = await self._app._can_view(who, project_id)
+                    visible = may_view[project_id]
+                if visible:
+                    out.append({**_event(e), "project_id": project_id})
                     if len(out) >= limit:
                         return out
         return out
 
-    async def _audit_visible(self, who: Principal, e: StoredEvent, seen: dict[str, bool]) -> bool:
-        if e.job_id is None and e.payload.get("project_id") is None:
-            return who.role == "admin" and not who.project_scope  # system events
-        return await self._app._event_visible(who, e, seen)
+    async def _project_for(self, e: StoredEvent, cache: dict[str, str | None]) -> str | None:
+        """The project an event belongs to: its job's, or the one named in its payload."""
+        if e.job_id is None:
+            value = e.payload.get("project_id")
+            return value if isinstance(value, str) else None
+        if e.job_id not in cache:
+            async with self._app.sessions() as session:
+                job = await session.get(Job, e.job_id)
+            cache[e.job_id] = job.project_id if job else None
+        return cache[e.job_id]
 
     async def audit_csv(self, who: Principal, **filters: Any) -> str:
         """The audit log for export."""

@@ -77,9 +77,9 @@ async def test_overview_lists_active_jobs_my_approvals_and_todays_spend(
     assert pm_view["active_jobs"][0]["tasks_total"] == 5  # four drafted steps plus the requested PO
     assert pm_view["spend_today_inr"] == 2.5  # yesterday's calls are not today's spend
     assert pm_view["approvals_mine"] == []  # a PM cannot decide a 6 lakh PO
-    assert [a["required_role"] for a in (await r.console.overview(fin))["approvals_mine"]] == [
-        "finance"
-    ]
+    fin_view = await r.console.overview(fin)
+    assert [a["required_role"] for a in fin_view["approvals_mine"]] == ["finance"]
+    assert fin_view["approvals_mine"][0]["project_id"] == "01PROJ"  # so the page can filter by it
 
 
 def test_alerts_are_plain_and_only_for_things_a_person_should_see() -> None:
@@ -125,6 +125,7 @@ async def test_the_audit_log_is_newest_first_filterable_and_pageable(
     assert seqs == sorted(seqs, reverse=True) and log[-1]["type"] == "job_created"
     only = await r.console.audit(admin, type="job_created")
     assert [e["type"] for e in only] == ["job_created"]
+    assert only[0]["project_id"] == "01PROJ"  # so a page can follow the project switcher
     page1 = await r.console.audit(admin, limit=3)
     page2 = await r.console.audit(admin, limit=3, before_seq=page1[-1]["seq"])
     assert [e["seq"] for e in page1 + page2] == seqs[:6]  # no gap, no repeat
