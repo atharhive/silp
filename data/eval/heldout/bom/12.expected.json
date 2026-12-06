@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "description": "Fly ash bricks",
+   "quantity": 3912,
+   "unit": "nos"
+  },
+  {
+   "description": "M-sand",
+   "quantity": 46,
+   "unit": "cum"
+  },
+  {
+   "description": "CPVC pipe",
+   "quantity": 530,
+   "unit": "m"
+  },
+  {
+   "description": "Waterproofing",
+   "quantity": 293,
+   "unit": "ltr"
+  },
+  {
+   "description": "Door frames",
+   "quantity": 51,
+   "unit": "nos"
+  },
+  {
+   "description": "Paint primer",
+   "quantity": 281,
+   "unit": "ltr"
+  }
+ ]
+}

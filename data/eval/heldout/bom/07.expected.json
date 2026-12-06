@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "description": "PPC cement",
+   "quantity": 748,
+   "unit": "Bags"
+  },
+  {
+   "description": "Steel plates",
+   "quantity": 489,
+   "unit": "kg"
+  },
+  {
+   "description": "Waterproofing",
+   "quantity": 122,
+   "unit": "ltr"
+  },
+  {
+   "description": "Paint primer",
+   "quantity": 140,
+   "unit": "ltr"
+  },
+  {
+   "description": "CPVC pipe",
+   "quantity": 337,
+   "unit": "m"
+  },
+  {
+   "description": "Fly ash bricks",
+   "quantity": 5315,
+   "unit": "nos"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "description": "PPC cement",
+   "quantity": 1023,
+   "unit": "Bags"
+  },
+  {
+   "description": "Door frames",
+   "quantity": 45,
+   "unit": "nos"
+  },
+  {
+   "description": "Steel plates",
+   "quantity": 1485,
+   "unit": "kg"
+  },
+  {
+   "description": "Waterproofing",
+   "quantity": 142,
+   "unit": "ltr"
+  },
+  {
+   "description": "CPVC pipe",
+   "quantity": 370,
+   "unit": "m"
+  },
+  {
+   "description": "Fly ash bricks",
+   "quantity": 8954,
+   "unit": "nos"
+  },
+  {
+   "description": "Paint primer",
+   "quantity": 180,
+   "unit": "ltr"
+  }
+ ]
+}

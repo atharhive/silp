@@ -1,0 +1,118 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "M-sand",
+   "unit": "cum",
+   "quantity": 16
+  },
+  {
+   "line_id": "L2",
+   "description": "Door frames",
+   "unit": "nos",
+   "quantity": 38
+  },
+  {
+   "line_id": "L3",
+   "description": "Paint primer",
+   "unit": "ltr",
+   "quantity": 239
+  },
+  {
+   "line_id": "L4",
+   "description": "Fly ash bricks",
+   "unit": "nos",
+   "quantity": 4738
+  },
+  {
+   "line_id": "L5",
+   "description": "CPVC pipe",
+   "unit": "m",
+   "quantity": 445
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Pioneer Depot",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 390.96,
+     "unit": "cum",
+     "gst_pct": 12,
+     "freight": 75,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 644.16,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 33,
+     "lead_time_days": 17
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 297.15,
+     "unit": "ltr",
+     "gst_pct": 28,
+     "freight": 685,
+     "lead_time_days": 11
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 845.3,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 1471,
+     "lead_time_days": 20
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 303.92,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 702,
+     "lead_time_days": 17
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Sagar Steels",
+   "items": [
+    {
+     "line_id": "L2",
+     "unit_price": 660.0,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 624,
+     "lead_time_days": 5
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 353.75,
+     "unit": "ltr",
+     "gst_pct": 28,
+     "freight": 1283,
+     "lead_time_days": 5
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 5426131.14
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [
+    "L1",
+    "L4",
+    "L5"
+   ]
+  },
+  "top1": null
+ }
+}

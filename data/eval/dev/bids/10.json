@@ -1,0 +1,73 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "20mm aggregate",
+   "unit": "cum",
+   "quantity": 122
+  },
+  {
+   "line_id": "L2",
+   "description": "PVC conduit",
+   "unit": "m",
+   "quantity": 864
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Alpha Traders",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 520.0,
+     "unit": "cum",
+     "gst_pct": 12,
+     "freight": 1207,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 408.8,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 194,
+     "lead_time_days": 1
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Beta Supply",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 702.0,
+     "unit": "cum",
+     "gst_pct": 12,
+     "freight": 770,
+     "lead_time_days": 20
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 582.54,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 423,
+     "lead_time_days": 10
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 524553.9,
+   "v2": 741356.92
+  },
+  "gaps": {
+   "v1": [],
+   "v2": []
+  },
+  "top1": "v1"
+ }
+}

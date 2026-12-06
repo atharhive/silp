@@ -25,6 +25,7 @@ export function staleKeys(e: SilpEvent): unknown[][] {
     if (job) keys.push(["job", job]);
   }
   if (e.type === "skill_finished") keys.push(["costs"]);
+  if (e.type.startsWith("skill_") && !job) keys.push(["inventions"]);
   if (e.type === "document_uploaded") keys.push(["documents"]);
   if (e.type === "policy_updated") keys.push(["admin", "policy"]);
   if (e.type === "user_created") keys.push(["admin", "users"]);

@@ -16,6 +16,9 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Command Center web app at `/app/` (M7): sign-in with an API key, overview with live activity, jobs with a live plan graph, filterable timeline and a "now" panel, approvals inbox with evidence, bid comparison with XLSX download, files with CSV/XLSX/PDF previews, audit log with CSV export, team and roles with an editable approval-limits policy, costs and performance, and a time machine in simulation mode. Light and dark themes, a token-enforced design system, per-page unslop audits, Playwright flows with visual baselines, and a Lighthouse accessibility score of 100 on every page.
 - Console endpoints (`/overview`, `/audit`, `/documents`, bids, `/admin/users`, `/admin/policies`, `/clock`), cross-process policy edits through a hot-reloaded override file, `python -m silp_services seed-demo`, and static serving of the web build via `SILP_WEB_DIR`.
 
+- Skill Forge (M8): invented skills in the agentskills.io layout (`SKILL.md`, `skill.py`, schemas, tests), written by a model or submitted by hand, refused by an AST allowlist scan and ruff before anything runs, tested and executed in a Docker sandbox (a labelled reduced fallback without Docker), queued for an admin, then registered and run through the same trust layer. REST `/inventions`, an Inventions page, a reference `bar_bending_weights` skill, ADR 0006.
+- Evals (M9): `make eval` over generated dev and held-out sets (15 cases each) for BOQ parsing, bid levelling and lead-time risk, with reports in `evals/reports`. README with five Mermaid diagrams and a check that every path they name exists, banner, screenshots, demo script, VPS deploy script with Caddy and systemd files, 10-slide pitch deck (PDF).
+
 ### Fixed
 - Claim paths with hyphenated ids (such as vendor ids) are now resolved by the trust layer.
 - Approvers are checked against the amount recorded on the approval, not planner-written task input.

@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "description": "PPC cement",
+   "quantity": 862,
+   "unit": "Bags"
+  },
+  {
+   "description": "Steel plates",
+   "quantity": 2184,
+   "unit": "kg"
+  },
+  {
+   "description": "Waterproofing",
+   "quantity": 194,
+   "unit": "ltr"
+  },
+  {
+   "description": "M-sand",
+   "quantity": 53,
+   "unit": "cum"
+  }
+ ]
+}

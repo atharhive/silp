@@ -30,6 +30,7 @@ async def test_the_demo_runs_the_pipeline_without_a_model_and_waits_for_the_po_a
         async with rt.sessions() as s:
             assert len((await s.scalars(select(Document))).all()) == 4  # the BOQ and three quotes
         assert len(list(rt.settings.outbox_dir.rglob("*"))) >= 3  # the RFQ mails went to the outbox
+        assert [i["status"] for i in await rt.forge.list(admin)] == ["pending_approval"]
         with pytest.raises(RuntimeError, match="already there"):
             await seed_demo(rt)
     finally:

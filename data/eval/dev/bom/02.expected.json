@@ -1,0 +1,29 @@
+{
+ "items": [
+  {
+   "description": "Binding wire",
+   "quantity": 202,
+   "unit": "kg"
+  },
+  {
+   "description": "TMT bars",
+   "quantity": 42,
+   "unit": "MT"
+  },
+  {
+   "description": "Plywood",
+   "quantity": 49,
+   "unit": "nos"
+  },
+  {
+   "description": "River sand",
+   "quantity": 113,
+   "unit": "cum"
+  },
+  {
+   "description": "Red bricks",
+   "quantity": 1462,
+   "unit": "nos"
+  }
+ ]
+}

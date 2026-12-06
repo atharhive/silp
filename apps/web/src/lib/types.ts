@@ -221,3 +221,27 @@ export interface Clock {
   now: string;
   speed: number;
 }
+
+export interface Invention {
+  id: string;
+  name: string;
+  version: string;
+  status: "pending_approval" | "active" | "rejected" | "rejected_by_scan" | "tests_failed";
+  description: string;
+  created_at: string;
+  approved_by: string | null;
+  decided_at: string | null;
+  decision_reason: string | null;
+  sandbox_level: "container" | "reduced" | null;
+  scan: { severity: string; rule: string; line: number; message: string }[];
+  tests: {
+    ok: boolean;
+    output: { total: number; passed: number; failed: { test: string; error: string }[] } | null;
+    detail: string;
+    duration_ms: number;
+    timed_out: boolean;
+  } | null;
+  risk_notes: string[];
+  uses: number;
+  files?: Record<string, string>;
+}

@@ -1,0 +1,127 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "TMT bars",
+   "unit": "MT",
+   "quantity": 58
+  },
+  {
+   "line_id": "L2",
+   "description": "PVC conduit",
+   "unit": "m",
+   "quantity": 242
+  },
+  {
+   "line_id": "L3",
+   "description": "Plywood",
+   "unit": "nos",
+   "quantity": 22
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Delta Build",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 378.4,
+     "unit": "MT",
+     "gst_pct": 28,
+     "freight": 227,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 236.8,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 1010,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 708.0,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 766,
+     "lead_time_days": 1
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Gamma Metals",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 496.65,
+     "unit": "MT",
+     "gst_pct": 28,
+     "freight": 439,
+     "lead_time_days": 17
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 346.32,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 1237,
+     "lead_time_days": 16
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 1079.7,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 868,
+     "lead_time_days": 10
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Alpha Traders",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 586.52,
+     "unit": "MT",
+     "gst_pct": 28,
+     "freight": 1059,
+     "lead_time_days": 7
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 319.68,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 125,
+     "lead_time_days": 9
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 1035.45,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 1093,
+     "lead_time_days": 3
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 117653.3,
+   "v2": 168714.79,
+   "v3": 166266.34
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": []
+  },
+  "top1": "v1"
+ }
+}

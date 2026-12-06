@@ -1,0 +1,19 @@
+{
+ "items": [
+  {
+   "description": "PPC cement",
+   "quantity": 383,
+   "unit": "Bags"
+  },
+  {
+   "description": "Steel plates",
+   "quantity": 305,
+   "unit": "kg"
+  },
+  {
+   "description": "Paint primer",
+   "quantity": 65,
+   "unit": "ltr"
+  }
+ ]
+}

@@ -1,0 +1,187 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "Waterproofing",
+   "unit": "ltr",
+   "quantity": 323
+  },
+  {
+   "line_id": "L2",
+   "description": "Paint primer",
+   "unit": "ltr",
+   "quantity": 101
+  },
+  {
+   "line_id": "L3",
+   "description": "Steel plates",
+   "unit": "kg",
+   "quantity": 499
+  },
+  {
+   "line_id": "L4",
+   "description": "M-sand",
+   "unit": "cum",
+   "quantity": 56
+  },
+  {
+   "line_id": "L5",
+   "description": "PPC cement",
+   "unit": "Bags",
+   "quantity": 1045
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Orion Materials",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 292.8,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 675,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 346.4,
+     "unit": "ltr",
+     "gst_pct": 5,
+     "freight": 136,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 547.2,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 663,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 700.0,
+     "unit": "cum",
+     "gst_pct": 18,
+     "freight": 1496,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 528.0,
+     "unit": "Bags",
+     "gst_pct": 28,
+     "freight": 474,
+     "lead_time_days": 1
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Tara Suppliers",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 406.26,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 366,
+     "lead_time_days": 11
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 541.25,
+     "unit": "ltr",
+     "gst_pct": 5,
+     "freight": 1381,
+     "lead_time_days": 11
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 793.44,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 1262,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 1032.5,
+     "unit": "cum",
+     "gst_pct": 18,
+     "freight": 289,
+     "lead_time_days": 20
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 838.2,
+     "unit": "Bags",
+     "gst_pct": 28,
+     "freight": 519,
+     "lead_time_days": 19
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Pioneer Depot",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 417.24,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 1285,
+     "lead_time_days": 9
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 541.25,
+     "unit": "ltr",
+     "gst_pct": 5,
+     "freight": 520,
+     "lead_time_days": 5
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 855.0,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 1323,
+     "lead_time_days": 6
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 988.75,
+     "unit": "cum",
+     "gst_pct": 18,
+     "freight": 1109,
+     "lead_time_days": 8
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 778.8,
+     "unit": "Bags",
+     "gst_pct": 28,
+     "freight": 472,
+     "lead_time_days": 3
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 1190991.75,
+   "v2": 1821185.31,
+   "v3": 1776172.15
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": []
+  },
+  "top1": "v1"
+ }
+}

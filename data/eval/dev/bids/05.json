@@ -1,0 +1,127 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "OPC 53 grade cement",
+   "unit": "Bags",
+   "quantity": 172
+  },
+  {
+   "line_id": "L2",
+   "description": "Plywood",
+   "unit": "nos",
+   "quantity": 120
+  },
+  {
+   "line_id": "L3",
+   "description": "20mm aggregate",
+   "unit": "cum",
+   "quantity": 82
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Beta Supply",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 547.2,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 336,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 502.4,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 1300,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 146.4,
+     "unit": "cum",
+     "gst_pct": 18,
+     "freight": 118,
+     "lead_time_days": 1
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Delta Build",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 820.8,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 1357,
+     "lead_time_days": 7
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 747.32,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 770,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 214.11,
+     "unit": "cum",
+     "gst_pct": 18,
+     "freight": 1465,
+     "lead_time_days": 19
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Gamma Metals",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 786.6,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 988,
+     "lead_time_days": 11
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 665.68,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 126,
+     "lead_time_days": 14
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 219.6,
+     "unit": "cum",
+     "gst_pct": 18,
+     "freight": 1373,
+     "lead_time_days": 17
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 190281.78,
+   "v2": 285061.17,
+   "v3": 267259.51
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": []
+  },
+  "top1": "v1"
+ }
+}

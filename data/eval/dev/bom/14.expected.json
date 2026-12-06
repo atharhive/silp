@@ -1,0 +1,19 @@
+{
+ "items": [
+  {
+   "description": "Red bricks",
+   "quantity": 2417,
+   "unit": "nos"
+  },
+  {
+   "description": "PVC conduit",
+   "quantity": 613,
+   "unit": "m"
+  },
+  {
+   "description": "TMT bars",
+   "quantity": 26,
+   "unit": "MT"
+  }
+ ]
+}

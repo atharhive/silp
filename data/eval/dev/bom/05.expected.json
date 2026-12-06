@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "description": "OPC 53 grade cement",
+   "quantity": 434,
+   "unit": "Bags"
+  },
+  {
+   "description": "Red bricks",
+   "quantity": 5931,
+   "unit": "nos"
+  },
+  {
+   "description": "Plywood",
+   "quantity": 149,
+   "unit": "nos"
+  },
+  {
+   "description": "River sand",
+   "quantity": 81,
+   "unit": "cum"
+  }
+ ]
+}

@@ -32,6 +32,7 @@ for (const theme of ["light", "dark"] as const) {
       await visit("jobs", "/jobs", "Jobs");
       await visit("approvals", "/approvals", "Approvals");
       await visit("files", "/files", "Files");
+      await visit("inventions", "/inventions", "Inventions");
       await visit("audit", "/audit", "Audit log");
       await visit("team", "/team", "Team and roles");
       await visit("costs", "/costs", "Costs and performance");

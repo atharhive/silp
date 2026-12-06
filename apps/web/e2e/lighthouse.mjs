@@ -8,7 +8,7 @@ const base = process.env.BASE ?? "http://127.0.0.1:8765";
 const key = readFileSync(new URL("./.state/key", import.meta.url), "utf8").trim();
 const PORT = 9333;
 const MIN = 95;
-const routes = ["/", "/jobs", "/approvals", "/files", "/audit", "/team", "/costs", "/time"];
+const routes = ["/", "/jobs", "/approvals", "/files", "/inventions", "/audit", "/team", "/costs", "/time"];
 
 const context = await chromium.launchPersistentContext("", { headless: true, args: [`--remote-debugging-port=${PORT}`] });
 const page = context.pages()[0] ?? (await context.newPage());

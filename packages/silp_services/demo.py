@@ -17,6 +17,7 @@ from silp_core.clock import SimClock
 from silp_core.events import NewEvent
 from silp_core.policy import Actor
 from silp_db.models import Approval, Project
+from silp_forge.reference import REFERENCE
 from silp_services.runtime import Runtime
 
 PROJECT_NAME = "Block A office (demo)"
@@ -115,5 +116,6 @@ async def seed_demo(rt: Runtime) -> dict[str, str]:
         ).first()
     if rfq is not None:
         await rt.approvals.decide(rfq.id, pm, approve=True, channel="web")
+    await rt.forge.submit(admin, REFERENCE)  # one invented skill waiting in the gallery
     await _settle(rt)  # quotes, levelling, lead-time risk, PO draft: then the PO waits for people
     return {"project_id": project["id"], "job_id": job_id, "admin_key": secret}

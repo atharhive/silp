@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "description": "Binding wire",
+   "quantity": 704,
+   "unit": "kg"
+  },
+  {
+   "description": "PVC conduit",
+   "quantity": 900,
+   "unit": "m"
+  },
+  {
+   "description": "TMT bars",
+   "quantity": 38,
+   "unit": "MT"
+  },
+  {
+   "description": "20mm aggregate",
+   "quantity": 134,
+   "unit": "cum"
+  }
+ ]
+}

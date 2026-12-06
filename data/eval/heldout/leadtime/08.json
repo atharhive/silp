@@ -1,0 +1,54 @@
+{
+ "today": "2026-12-06",
+ "rows": [
+  {
+   "line_id": "L1",
+   "lead_time_days": 27,
+   "required": "2027-01-05",
+   "expected_level": "medium",
+   "expected_slack": 3
+  },
+  {
+   "line_id": "L2",
+   "lead_time_days": 28,
+   "required": "2026-12-30",
+   "expected_level": "critical",
+   "expected_slack": -4
+  },
+  {
+   "line_id": "L3",
+   "lead_time_days": 15,
+   "required": "2026-12-18",
+   "expected_level": "critical",
+   "expected_slack": -3
+  },
+  {
+   "line_id": "L4",
+   "lead_time_days": 11,
+   "required": "2026-12-19",
+   "expected_level": "high",
+   "expected_slack": 2
+  },
+  {
+   "line_id": "L5",
+   "lead_time_days": 12,
+   "required": "2026-12-14",
+   "expected_level": "critical",
+   "expected_slack": -4
+  },
+  {
+   "line_id": "L6",
+   "lead_time_days": 29,
+   "required": "2027-01-22",
+   "expected_level": "low",
+   "expected_slack": 18
+  },
+  {
+   "line_id": "L7",
+   "lead_time_days": 17,
+   "required": "2026-12-20",
+   "expected_level": "critical",
+   "expected_slack": -3
+  }
+ ]
+}

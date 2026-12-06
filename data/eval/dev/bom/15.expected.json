@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "description": "Red bricks",
+   "quantity": 4486,
+   "unit": "nos"
+  },
+  {
+   "description": "20mm aggregate",
+   "quantity": 131,
+   "unit": "cum"
+  },
+  {
+   "description": "TMT bars",
+   "quantity": 58,
+   "unit": "MT"
+  },
+  {
+   "description": "OPC 53 grade cement",
+   "quantity": 225,
+   "unit": "Bags"
+  }
+ ]
+}

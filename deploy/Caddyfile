@@ -1,0 +1,23 @@
+# Caddy terminates TLS (automatic certificates) and proxies to the API on 127.0.0.1:8000.
+# Replace silp.example.com with your domain; DNS must point at this machine first.
+silp.example.com {
+	encode gzip
+
+	# Telegram posts webhooks to the bot process.
+	handle /telegram/webhook {
+		reverse_proxy 127.0.0.1:8081
+	}
+
+	# One process serves the REST API, the event stream, MCP and the web app.
+	handle {
+		reverse_proxy 127.0.0.1:8000 {
+			flush_interval -1   # do not buffer /api/v1/stream/events (server-sent events)
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+}

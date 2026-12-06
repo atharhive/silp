@@ -1,4 +1,4 @@
-import { Briefcase, Clock, Coins, FileText, LayoutDashboard, ScrollText, ShieldCheck, Users, type LucideIcon } from "lucide-react";
+import { Briefcase, Lightbulb, Clock, Coins, FileText, LayoutDashboard, ScrollText, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import type { Role } from "@/lib/types";
 
 export interface NavItem {
@@ -18,6 +18,7 @@ export const NAV: NavItem[] = [
   { to: "/jobs", label: "Jobs", icon: Briefcase },
   { to: "/approvals", label: "Approvals", icon: ShieldCheck },
   { to: "/files", label: "Files", icon: FileText },
+  { to: "/inventions", label: "Inventions", icon: Lightbulb },
   { to: "/audit", label: "Audit log", icon: ScrollText },
   { to: "/team", label: "Team and roles", icon: Users, roles: ["admin"] },
   { to: "/costs", label: "Costs", icon: Coins },

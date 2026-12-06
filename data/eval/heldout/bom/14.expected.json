@@ -1,0 +1,19 @@
+{
+ "items": [
+  {
+   "description": "CPVC pipe",
+   "quantity": 390,
+   "unit": "m"
+  },
+  {
+   "description": "Paint primer",
+   "quantity": 227,
+   "unit": "ltr"
+  },
+  {
+   "description": "Waterproofing",
+   "quantity": 299,
+   "unit": "ltr"
+  }
+ ]
+}

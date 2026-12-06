@@ -1,0 +1,235 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "River sand",
+   "unit": "cum",
+   "quantity": 40
+  },
+  {
+   "line_id": "L2",
+   "description": "Plywood",
+   "unit": "nos",
+   "quantity": 43
+  },
+  {
+   "line_id": "L3",
+   "description": "Red bricks",
+   "unit": "nos",
+   "quantity": 6010
+  },
+  {
+   "line_id": "L4",
+   "description": "Binding wire",
+   "unit": "kg",
+   "quantity": 531
+  },
+  {
+   "line_id": "L5",
+   "description": "20mm aggregate",
+   "unit": "cum",
+   "quantity": 147
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Gamma Metals",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 911.9,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 501,
+     "lead_time_days": 10
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 434.32,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 712,
+     "lead_time_days": 4
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 950.73,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 401,
+     "lead_time_days": 9
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 972.66,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 1207,
+     "lead_time_days": 8
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 98.79,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 1449,
+     "lead_time_days": 5
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Delta Build",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 945.06,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 916,
+     "lead_time_days": 5
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 423.64,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 884,
+     "lead_time_days": 4
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 781.22,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 1440,
+     "lead_time_days": 7
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 859.56,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 898,
+     "lead_time_days": 3
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 115.7,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 1401,
+     "lead_time_days": 14
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Alpha Traders",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 969.93,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 531,
+     "lead_time_days": 17
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 409.4,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 1370,
+     "lead_time_days": 6
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 913.88,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 361,
+     "lead_time_days": 16
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 882.18,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 814,
+     "lead_time_days": 4
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 98.79,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 1500,
+     "lead_time_days": 6
+    }
+   ]
+  },
+  {
+   "vendor_id": "v4",
+   "vendor_name": "Beta Supply",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 663.2,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 131,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 284.8,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 834,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 589.6,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 1477,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 603.2,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 799,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 71.2,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 271,
+     "lead_time_days": 2
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 7378146.18,
+   "v2": 6118517.0,
+   "v3": 7068271.76,
+   "v4": 4584179.66
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": [],
+   "v4": []
+  },
+  "top1": "v4"
+ }
+}

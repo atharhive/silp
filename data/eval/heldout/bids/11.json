@@ -1,0 +1,117 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "PPC cement",
+   "unit": "Bags",
+   "quantity": 753
+  },
+  {
+   "line_id": "L2",
+   "description": "CPVC pipe",
+   "unit": "m",
+   "quantity": 307
+  },
+  {
+   "line_id": "L3",
+   "description": "Paint primer",
+   "unit": "ltr",
+   "quantity": 85
+  },
+  {
+   "line_id": "L4",
+   "description": "Waterproofing",
+   "unit": "ltr",
+   "quantity": 202
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Tara Suppliers",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 449.6,
+     "unit": "Bags",
+     "gst_pct": 12,
+     "freight": 1103,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 317.6,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 573,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 305.6,
+     "unit": "ltr",
+     "gst_pct": 5,
+     "freight": 902,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 535.2,
+     "unit": "ltr",
+     "gst_pct": 28,
+     "freight": 778,
+     "lead_time_days": 2
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Sagar Steels",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 629.44,
+     "unit": "Bags",
+     "gst_pct": 12,
+     "freight": 316,
+     "lead_time_days": 19
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 468.46,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 824,
+     "lead_time_days": 3
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 469.86,
+     "unit": "ltr",
+     "gst_pct": 5,
+     "freight": 1466,
+     "lead_time_days": 4
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 715.83,
+     "unit": "ltr",
+     "gst_pct": 28,
+     "freight": 667,
+     "lead_time_days": 11
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 663240.54,
+   "v2": 930841.85
+  },
+  "gaps": {
+   "v1": [],
+   "v2": []
+  },
+  "top1": "v1"
+ }
+}

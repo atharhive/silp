@@ -1,0 +1,187 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "20mm aggregate",
+   "unit": "cum",
+   "quantity": 51
+  },
+  {
+   "line_id": "L2",
+   "description": "TMT bars",
+   "unit": "MT",
+   "quantity": 59
+  },
+  {
+   "line_id": "L3",
+   "description": "Binding wire",
+   "unit": "kg",
+   "quantity": 155
+  },
+  {
+   "line_id": "L4",
+   "description": "PVC conduit",
+   "unit": "m",
+   "quantity": 821
+  },
+  {
+   "line_id": "L5",
+   "description": "Plywood",
+   "unit": "nos",
+   "quantity": 115
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Alpha Traders",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 508.38,
+     "unit": "cum",
+     "gst_pct": 5,
+     "freight": 38,
+     "lead_time_days": 6
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 462.3,
+     "unit": "MT",
+     "gst_pct": 18,
+     "freight": 1438,
+     "lead_time_days": 4
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 158.75,
+     "unit": "kg",
+     "gst_pct": 18,
+     "freight": 1431,
+     "lead_time_days": 8
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 183.12,
+     "unit": "m",
+     "gst_pct": 12,
+     "freight": 1291,
+     "lead_time_days": 20
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 237.44,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 737,
+     "lead_time_days": 7
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Gamma Metals",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 567.92,
+     "unit": "cum",
+     "gst_pct": 5,
+     "freight": 1018,
+     "lead_time_days": 14
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 430.14,
+     "unit": "MT",
+     "gst_pct": 18,
+     "freight": 1195,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 138.43,
+     "unit": "kg",
+     "gst_pct": 18,
+     "freight": 1069,
+     "lead_time_days": 20
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 210.0,
+     "unit": "m",
+     "gst_pct": 12,
+     "freight": 1017,
+     "lead_time_days": 17
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 235.32,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 64,
+     "lead_time_days": 9
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Delta Build",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 512.96,
+     "unit": "cum",
+     "gst_pct": 5,
+     "freight": 896,
+     "lead_time_days": 9
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 506.52,
+     "unit": "MT",
+     "gst_pct": 18,
+     "freight": 452,
+     "lead_time_days": 9
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 142.24,
+     "unit": "kg",
+     "gst_pct": 18,
+     "freight": 59,
+     "lead_time_days": 16
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 204.96,
+     "unit": "m",
+     "gst_pct": 12,
+     "freight": 981,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 265.0,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 1028,
+     "lead_time_days": 12
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 293982.56,
+   "v2": 315072.43,
+   "v3": 316589.95
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": []
+  },
+  "top1": null
+ }
+}

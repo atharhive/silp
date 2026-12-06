@@ -1,0 +1,29 @@
+{
+ "items": [
+  {
+   "description": "20mm aggregate",
+   "quantity": 94,
+   "unit": "cum"
+  },
+  {
+   "description": "River sand",
+   "quantity": 90,
+   "unit": "cum"
+  },
+  {
+   "description": "Binding wire",
+   "quantity": 654,
+   "unit": "kg"
+  },
+  {
+   "description": "Red bricks",
+   "quantity": 1783,
+   "unit": "nos"
+  },
+  {
+   "description": "TMT bars",
+   "quantity": 34,
+   "unit": "MT"
+  }
+ ]
+}

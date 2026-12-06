@@ -1,0 +1,34 @@
+{
+ "items": [
+  {
+   "description": "PVC conduit",
+   "quantity": 494,
+   "unit": "m"
+  },
+  {
+   "description": "20mm aggregate",
+   "quantity": 144,
+   "unit": "cum"
+  },
+  {
+   "description": "Binding wire",
+   "quantity": 522,
+   "unit": "kg"
+  },
+  {
+   "description": "Red bricks",
+   "quantity": 2584,
+   "unit": "nos"
+  },
+  {
+   "description": "Plywood",
+   "quantity": 93,
+   "unit": "nos"
+  },
+  {
+   "description": "OPC 53 grade cement",
+   "quantity": 414,
+   "unit": "Bags"
+  }
+ ]
+}

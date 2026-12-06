@@ -1,0 +1,235 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "M-sand",
+   "unit": "cum",
+   "quantity": 36
+  },
+  {
+   "line_id": "L2",
+   "description": "Steel plates",
+   "unit": "kg",
+   "quantity": 1063
+  },
+  {
+   "line_id": "L3",
+   "description": "Waterproofing",
+   "unit": "ltr",
+   "quantity": 157
+  },
+  {
+   "line_id": "L4",
+   "description": "Door frames",
+   "unit": "nos",
+   "quantity": 44
+  },
+  {
+   "line_id": "L5",
+   "description": "CPVC pipe",
+   "unit": "m",
+   "quantity": 256
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Orion Materials",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 586.5,
+     "unit": "cum",
+     "gst_pct": 18,
+     "freight": 117,
+     "lead_time_days": 16
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 712.32,
+     "unit": "kg",
+     "gst_pct": 28,
+     "freight": 1487,
+     "lead_time_days": 4
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 499.46,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 287,
+     "lead_time_days": 20
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 141.36,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 726,
+     "lead_time_days": 3
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 226.32,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 1168,
+     "lead_time_days": 4
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Tara Suppliers",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 408.0,
+     "unit": "cum",
+     "gst_pct": 18,
+     "freight": 1212,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 508.8,
+     "unit": "kg",
+     "gst_pct": 28,
+     "freight": 733,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 353.6,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 476,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 99.2,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 548,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 147.2,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 161,
+     "lead_time_days": 1
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Pioneer Depot",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 647.7,
+     "unit": "cum",
+     "gst_pct": 18,
+     "freight": 340,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 744.12,
+     "unit": "kg",
+     "gst_pct": 28,
+     "freight": 1007,
+     "lead_time_days": 10
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 539.24,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 1392,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 141.36,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 129,
+     "lead_time_days": 18
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 231.84,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 897,
+     "lead_time_days": 8
+    }
+   ]
+  },
+  {
+   "vendor_id": "v4",
+   "vendor_name": "Sagar Steels",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 545.7,
+     "unit": "cum",
+     "gst_pct": 18,
+     "freight": 903,
+     "lead_time_days": 18
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 667.8,
+     "unit": "kg",
+     "gst_pct": 28,
+     "freight": 502,
+     "lead_time_days": 11
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 570.18,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 317,
+     "lead_time_days": 19
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 157.48,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 907,
+     "lead_time_days": 5
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 233.68,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 764,
+     "lead_time_days": 5
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 1166146.72,
+   "v2": 827880.05,
+   "v3": 1221031.97,
+   "v4": 1119607.69
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": [],
+   "v4": []
+  },
+  "top1": "v2"
+ }
+}

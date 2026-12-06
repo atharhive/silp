@@ -1,0 +1,19 @@
+{
+ "items": [
+  {
+   "description": "20mm aggregate",
+   "quantity": 102,
+   "unit": "cum"
+  },
+  {
+   "description": "PVC conduit",
+   "quantity": 466,
+   "unit": "m"
+  },
+  {
+   "description": "Red bricks",
+   "quantity": 8078,
+   "unit": "nos"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "items": [
+  {
+   "description": "PVC conduit",
+   "quantity": 464,
+   "unit": "m"
+  },
+  {
+   "description": "Plywood",
+   "quantity": 121,
+   "unit": "nos"
+  },
+  {
+   "description": "OPC 53 grade cement",
+   "quantity": 366,
+   "unit": "Bags"
+  },
+  {
+   "description": "Binding wire",
+   "quantity": 546,
+   "unit": "kg"
+  },
+  {
+   "description": "TMT bars",
+   "quantity": 32,
+   "unit": "MT"
+  }
+ ]
+}
