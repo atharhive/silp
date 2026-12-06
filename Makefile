@@ -1,4 +1,4 @@
-.PHONY: sync lint fmt type test cov
+.PHONY: sync lint fmt type test cov schemas
 
 sync:
 	uv sync
@@ -19,3 +19,6 @@ test:
 
 cov:
 	uv run pytest --cov --cov-report=term-missing
+
+schemas:
+	PYTHONPATH=packages uv run python -m silp_schemas.export

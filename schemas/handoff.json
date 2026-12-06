@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "description": "A specific question for a human, raised when Silp should not proceed alone.",
+  "properties": {
+    "options": {
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1,
+      "title": "Options",
+      "type": "array"
+    },
+    "question": {
+      "minLength": 1,
+      "title": "Question",
+      "type": "string"
+    }
+  },
+  "required": [
+    "question",
+    "options"
+  ],
+  "title": "Handoff",
+  "type": "object"
+}
