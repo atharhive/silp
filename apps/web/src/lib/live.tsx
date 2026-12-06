@@ -24,11 +24,14 @@ export function staleKeys(e: SilpEvent): unknown[][] {
     keys.push(["approvals"]);
     if (job) keys.push(["job", job]);
   }
+  if (e.type === "skill_finished") keys.push(["costs"]);
   if (e.type === "document_uploaded") keys.push(["documents"]);
-  if (e.type === "policy_updated") keys.push(["policy"]);
-  if (e.type === "user_created") keys.push(["users"]);
+  if (e.type === "policy_updated") keys.push(["admin", "policy"]);
+  if (e.type === "user_created") keys.push(["admin", "users"]);
   return keys;
 }
+
+const FLUSH_MS = 2500;
 
 export function invalidateFor(queries: QueryClient, events: SilpEvent[]): void {
   const seen = new Set<string>();
@@ -51,14 +54,16 @@ export function LiveProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const abort = new AbortController();
-    // Batch: a burst of events refreshes each screen once, not once per event.
+    // Batch: a burst of events refreshes each screen once, not once per event. The API allows 120
+    // requests a minute per key, and a screen refetches 3 or 4 queries per flush, so flush at most
+    // every 2.5 s (about 100 requests a minute in the busiest case).
     const flush = setInterval(() => {
       if (pending.current.length === 0) return;
       const batch = pending.current;
       pending.current = [];
       invalidateFor(queries, batch);
       setRecent((old) => [...batch.slice().reverse(), ...old].slice(0, RECENT));
-    }, 400);
+    }, FLUSH_MS);
     void followEvents({
       signal: abort.signal,
       onStatus: setStatus,
