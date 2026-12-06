@@ -2,6 +2,7 @@
 
 import json
 from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import AbstractAsyncContextManager
 from datetime import date, datetime
 from typing import Annotated, Any
 from urllib.parse import quote
@@ -54,6 +55,10 @@ class Decision(_Body):
     reason: str | None = Field(default=None, max_length=1000)
 
 
+class ConfirmPlan(_Body):
+    remove_task_ids: list[str] = Field(default_factory=list)
+
+
 class ActionRequest(_Body):
     action: str
 
@@ -96,9 +101,10 @@ def create_api(
     limiter: RateLimiter,
     *,
     ready: Callable[[], Awaitable[bool]] | None = None,
+    lifespan: Callable[[FastAPI], AbstractAsyncContextManager[None]] | None = None,
 ) -> FastAPI:
     """Build the FastAPI application around a SilpApp."""
-    api = FastAPI(title="Silp API", version="0.1.0")
+    api = FastAPI(title="Silp API", version="0.1.0", lifespan=lifespan)
 
     @api.exception_handler(SilpError)
     async def silp_error(request: Request, exc: SilpError) -> JSONResponse:
@@ -186,6 +192,10 @@ def create_api(
     @v1.get("/jobs/{job_id}")
     async def get_job(job_id: str, p: Me) -> dict[str, Any]:
         return await app.get_job(p, job_id)
+
+    @v1.post("/jobs/{job_id}/confirm-plan")
+    async def confirm_plan(job_id: str, body: ConfirmPlan, p: Me) -> dict[str, Any]:
+        return await app.confirm_plan(p, job_id, body.remove_task_ids)
 
     @v1.post("/jobs/{job_id}/pause")
     async def pause(job_id: str, p: Me) -> dict[str, Any]:

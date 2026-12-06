@@ -24,7 +24,7 @@ from silp_core.clock import Clock, SimClock
 from silp_core.errors import Conflict, InvalidRequest, NotFound, PermissionDenied
 from silp_core.events import EventStore, NewEvent, StoredEvent
 from silp_core.executor import ApprovalService
-from silp_core.planner import PlanningService
+from silp_core.planner import PlanEditError, PlanningService
 from silp_core.policy import Actor, ApprovalStep, Deny, PolicyEngine, RequireApproval
 from silp_core.skills import (
     ApprovalContextProvider,
@@ -239,6 +239,18 @@ class SilpApp:
             "tasks": [_task(t) for t in tasks],
             "approvals": [_approval(a) for a in approvals],
         }
+
+    async def confirm_plan(
+        self, who: Principal, job_id: str, remove_task_ids: list[str] | None = None
+    ) -> dict[str, Any]:
+        """Approve a plan that was held for review, optionally dropping some of its tasks."""
+        await self._job_for(who, job_id)
+        self._require(who, "start_job")
+        try:
+            await self.planning.confirm_plan(job_id, remove_task_ids or [])
+        except PlanEditError as exc:
+            raise Conflict(str(exc)) from exc
+        return await self.get_job(who, job_id)
 
     async def set_job_paused(self, who: Principal, job_id: str, *, paused: bool) -> dict[str, Any]:
         """Pause a running job or resume a paused one."""
