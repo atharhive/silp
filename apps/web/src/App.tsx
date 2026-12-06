@@ -5,6 +5,9 @@ import { LiveProvider } from "@/lib/live";
 import { ProjectProvider } from "@/lib/project";
 import { Shell } from "@/layout/Shell";
 import { Approvals } from "@/pages/Approvals";
+import { Audit } from "@/pages/Audit";
+import { Bids } from "@/pages/Bids";
+import { Files } from "@/pages/Files";
 import { JobDetail } from "@/pages/JobDetail";
 import { Jobs } from "@/pages/Jobs";
 import { Login } from "@/pages/Login";
@@ -46,6 +49,9 @@ export function App() {
         <Route path="jobs" element={<Jobs />} />
         <Route path="approvals" element={<Approvals />} />
         <Route path="jobs/:id" element={<JobDetail />} />
+        <Route path="jobs/:id/bids" element={<Bids />} />
+        <Route path="files" element={<Files />} />
+        <Route path="audit" element={<Audit />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

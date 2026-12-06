@@ -17,3 +17,6 @@ globalThis.DOMMatrixReadOnly ??= class {
   m22 = 1;
   constructor(_transform?: string) {}
 } as unknown as typeof DOMMatrixReadOnly;
+
+// Downloads click a temporary <a download>; jsdom cannot navigate, so make that a no-op.
+HTMLAnchorElement.prototype.click = function click() {};
