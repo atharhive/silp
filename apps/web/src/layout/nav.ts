@@ -1,4 +1,4 @@
-import { LayoutDashboard, type LucideIcon } from "lucide-react";
+import { Briefcase, LayoutDashboard, type LucideIcon } from "lucide-react";
 import type { Role } from "@/lib/types";
 
 export interface NavItem {
@@ -11,6 +11,9 @@ export interface NavItem {
 }
 
 /** The sidebar, in order. Pages append themselves here as they land. */
-export const NAV: NavItem[] = [{ to: "/", label: "Overview", icon: LayoutDashboard, end: true }];
+export const NAV: NavItem[] = [
+  { to: "/", label: "Overview", icon: LayoutDashboard, end: true },
+  { to: "/jobs", label: "Jobs", icon: Briefcase },
+];
 
 export const navFor = (role: Role): NavItem[] => NAV.filter((n) => !n.roles || n.roles.includes(role));

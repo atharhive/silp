@@ -2,7 +2,8 @@ import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { cn } from "@/lib/cn";
 import { formatTime, humanize, shortId } from "@/lib/format";
-import type { SilpEvent } from "@/lib/types";
+import type { Envelope, SilpEvent } from "@/lib/types";
+import { EnvelopeView } from "./EnvelopeView";
 import { Icon } from "./Icon";
 
 /** The one-line meaning of an event, in plain words. Falls back to the type name. */
@@ -24,6 +25,12 @@ export function summarize(e: SilpEvent): string {
       return `${humanize(text(p["status"]))}: ${humanize(text(p["action"]))}`;
     case "handoff_requested":
       return text(p["question"]) || "Needs a person";
+    case "skill_started":
+      return `Started ${text(p["skill"])}${typeof p["attempt"] === "number" && p["attempt"] > 1 ? ` (attempt ${p["attempt"]})` : ""}`;
+    case "skill_finished":
+      return `Finished ${text(p["skill"])}: ${text(p["status"])}${typeof p["confidence"] === "number" ? `, ${Math.round(p["confidence"] * 100)}% confident` : ""}`;
+    case "task_failed":
+      return text(p["error"]) || "A step failed";
     case "policy_updated":
       return "Approval limits changed";
     case "document_uploaded":
@@ -31,6 +38,10 @@ export function summarize(e: SilpEvent): string {
     default:
       return humanize(e.type);
   }
+}
+
+function isEnvelope(value: unknown): value is Envelope {
+  return typeof value === "object" && value !== null && "claims" in value && "citations" in value;
 }
 
 export function EventRow({
@@ -74,6 +85,11 @@ export function EventRow({
               </>
             )}
           </p>
+          {isEnvelope(event.payload["output_envelope"]) && (
+            <div className="py-2">
+              <EnvelopeView envelope={event.payload["output_envelope"]} showData={false} />
+            </div>
+          )}
           <pre className="num scroll-quiet max-h-64 overflow-auto text-xs leading-5 whitespace-pre-wrap text-fg">
             {JSON.stringify(event.payload, null, 2)}
           </pre>

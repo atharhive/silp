@@ -6,6 +6,7 @@ export { ConfidenceMeter } from "./ConfidenceMeter";
 export { DataTable, type Column } from "./DataTable";
 export { Dialog } from "./Dialog";
 export { EmptyState, ErrorState } from "./EmptyState";
+export { EnvelopeView } from "./EnvelopeView";
 export { EventRow, summarize } from "./EventRow";
 export { Field, Input, Select, Textarea } from "./Field";
 export { Icon } from "./Icon";
