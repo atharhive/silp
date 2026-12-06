@@ -11,6 +11,11 @@ from silp_core.procurement.units import UnitError, price_per
 PAISE = Decimal("0.01")
 
 
+def plain(value: Decimal) -> str:
+    """A number without exponent or trailing zeros (28.0 -> 28, 0.50 -> 0.5)."""
+    return format(value.normalize(), "f")
+
+
 def money(value: Decimal) -> Decimal:
     """Round to paise."""
     return value.quantize(PAISE, rounding=ROUND_HALF_UP)
@@ -94,8 +99,9 @@ def landed_cost(line: RfqLine, quote: QuoteLine) -> LineCost:
     gst = base * quote.gst_pct / Decimal(100)
     total = base + gst + quote.freight
     formula = (
-        f"landed_total = ({quote.unit_price} per {quote.unit} -> {money(per_unit)} per "
-        f"{line.unit}) x {line.quantity} + GST {quote.gst_pct}% + freight {quote.freight}"
+        f"landed_total = ({plain(quote.unit_price)} per {quote.unit} -> {plain(money(per_unit))} "
+        f"per {line.unit}) x {plain(line.quantity)} + GST {plain(quote.gst_pct)}% "
+        f"+ freight {plain(quote.freight)}"
     )
     return LineCost(money(total / line.quantity), money(total), formula)
 
