@@ -259,7 +259,20 @@ class ApiKey(TimestampMixin, Base):
     name: Mapped[str] = mapped_column(String(100))
     hash: Mapped[str] = mapped_column(String(128), unique=True)
     role: Mapped[str] = mapped_column(String(32))
+    user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id", name="fk_api_keys_user_id"))
     project_scope_json: Mapped[list[Any]] = mapped_column(JSON, default=list)
+    revoked_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+
+
+class LinkCode(TimestampMixin, Base):
+    """A one-time code that links a Telegram account to a user (stored hashed)."""
+
+    __tablename__ = "link_codes"
+    id: Mapped[str] = _pk()
+    code_hash: Mapped[str] = mapped_column(String(128), unique=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime)
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 # Append-only is enforced by the database, not by convention (ADR 0002).
