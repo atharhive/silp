@@ -63,3 +63,16 @@ def context(upstream: Sequence[SilpEnvelope] = (), clock: StepClock | None = Non
         idempotency_key="idem-key",
         upstream={f"01UP{i}": e for i, e in enumerate(upstream)},
     )
+
+
+def vendors_env(vendors: Sequence[dict[str, Any]]) -> SilpEnvelope:
+    return make_envelope(
+        skill="vendor_discovery", data={"vendors": list(vendors)}, claims=[], citations=[]
+    )
+
+
+def vendor(vendor_id: str, name: str, email: str | None = "v@example.test") -> dict[str, Any]:
+    return {
+        "vendor_id": vendor_id, "name": name, "email": email,
+        "evidence": [{"snippet": f"{name}, Pune. GSTIN listed.", "url": None}],
+    }  # fmt: skip
