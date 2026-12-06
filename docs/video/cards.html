@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Silp video cards</title>
+<style>
+:root{--bg:#0F172A;--panel:#1E293B;--line:#334155;--fg:#F8FAFC;--fg2:#CBD5E1;--fg3:#94A3B8;--accent:#F59E0B;--ok:#34D399;--bad:#F87171}
+*{box-sizing:border-box;margin:0}
+html,body{width:1600px;height:900px;overflow:hidden;background:var(--bg);color:var(--fg);font-family:Inter,"Helvetica Neue",Arial,sans-serif}
+.card{position:absolute;inset:0;padding:70px 110px 150px;display:none;flex-direction:column;justify-content:center;gap:34px}
+.card.on{display:flex}
+h1{font-size:150px;letter-spacing:-6px;line-height:1}
+h2{font-size:58px;letter-spacing:-1.5px;line-height:1.12;max-width:1250px}
+p.lead{font-size:34px;line-height:1.4;color:var(--fg2);max-width:1200px}
+.a{color:var(--accent)} .ok{color:var(--ok)} .bad{color:var(--bad)}
+.in{opacity:0;transform:translateY(14px);animation:in .6s ease forwards;animation-delay:calc(var(--d,0)*1s)}
+@keyframes in{to{opacity:1;transform:none}}
+.row{display:flex;gap:26px}.row>*{flex:1}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:22px 26px;font-size:26px;color:var(--fg2);line-height:1.35}
+.box b{display:block;color:var(--fg);font-size:28px;margin-bottom:6px}
+.box.hot{border-color:var(--accent)}
+.tag{font-size:20px;color:var(--fg3);letter-spacing:.5px;text-transform:uppercase}
+.mark{width:34px;height:34px;background:var(--accent);display:inline-block;margin-right:18px}
+.bubble{background:#273449;border-radius:14px;padding:14px 20px;font-size:26px;color:var(--fg2);max-width:520px}
+.sheet{display:grid;grid-template-columns:repeat(4,110px);gap:2px;font-size:22px;color:var(--fg3)}
+.sheet div{background:#18233a;padding:10px;border:1px solid var(--line)}
+.arrow{color:var(--accent);font-size:30px;text-align:center}
+.big{font-size:104px;font-weight:800;color:var(--accent);letter-spacing:-3px;line-height:1}
+.cap{font-size:24px;color:var(--fg2);margin-top:8px}
+.dash{border:2px dashed var(--line)} .cloudbox{border:2px solid var(--accent);border-radius:14px;padding:28px}
+.flow{display:flex;align-items:center;gap:16px}.flow .box{flex:1;text-align:center}
+.x{color:var(--bad);font-size:60px;font-weight:800}
+</style></head><body>
+
+<section class="card" id="problem">
+  <div class="tag in" style="--d:.1">Procurement today</div>
+  <h2 class="in" style="--d:.2">Hundreds of purchases. Six chat groups. Two spreadsheets. One deadline.</h2>
+  <div class="row">
+    <div class="in" style="--d:1.0"><div class="bubble">Steel: 62,400 per MT + GST, ex-works</div><br><div class="bubble">Cement 380/bag, freight extra</div></div>
+    <div class="in" style="--d:2.2"><div class="bubble">Same rate as last month. Delivery next week?</div><br><div class="bubble">Which quote was the cheapest?</div></div>
+    <div class="in sheet" style="--d:3.4"><div>Item</div><div>A</div><div>B</div><div>C</div><div>TMT</div><div>?</div><div>?</div><div>?</div><div>Cement</div><div>?</div><div></div><div>?</div></div>
+  </div>
+  <p class="lead in bad" style="--d:5">Nobody knows the landed cost. A late delivery shows up on the day.</p>
+</section>
+
+<section class="card" id="title">
+  <div class="in" style="--d:.1;font-size:40px;color:var(--accent)"><span class="mark"></span>Silp</div>
+  <h1 class="in" style="--d:.4">Silp</h1>
+  <h2 class="in" style="--d:1.2">The procurement teammate your whole site crew shares.</h2>
+  <div class="row">
+    <div class="box in" style="--d:3"><b>Reads</b>the bill of quantities</div>
+    <div class="box in" style="--d:4"><b>Finds and asks</b>vendors, sends RFQs</div>
+    <div class="box in" style="--d:5"><b>Compares</b>landed cost, lead-time risk</div>
+    <div class="box hot in" style="--d:6"><b>Asks a person</b>when money or risk is involved</div>
+  </div>
+  <p class="tag in" style="--d:8">Kaya AI Grand Challenge &middot; Track 01 &middot; Amber General Intelligence</p>
+</section>
+
+<section class="card" id="arch" style="padding-top:40px;gap:20px">
+  <div class="tag in" style="--d:.1">How it is built</div>
+  <div class="row in" style="--d:.5"><div class="box" style="padding:14px 26px"><b>Clients</b>Web &middot; Telegram &middot; REST &middot; MCP (Amber)</div></div>
+  <div class="arrow in" style="--d:1.5">&darr; one permission layer: roles, project scope, rate limits</div>
+  <div class="row">
+    <div class="box in" style="--d:3"><b>Planner</b>job &rarr; task graph (checked, repaired)</div>
+    <div class="box in" style="--d:4.5"><b>Executor</b>leases, retries, escalation</div>
+    <div class="box in" style="--d:6"><b>Skills</b>BOM, vendors, RFQ, levelling, risk, PO + invented</div>
+  </div>
+  <div class="row in" style="--d:8"><div class="box hot"><b>Trust layer</b>citations &middot; grounding &middot; confidence &middot; human approval by role and amount</div></div>
+  <div class="row">
+    <div class="box in" style="--d:11"><b>Event log</b>append-only, SQLite (or your database)</div>
+    <div class="box in" style="--d:12"><b>Models</b>cloud router or local Ollama</div>
+    <div class="box in" style="--d:13"><b>Sandbox</b>Docker, no network, read-only</div>
+  </div>
+</section>
+
+<section class="card" id="durable">
+  <div class="tag in" style="--d:.1">Durable by design</div>
+  <h2 class="in" style="--d:.3">Kill it mid-job. It carries on from the same step.</h2>
+  <div class="flow">
+    <div class="box in" style="--d:2"><b>1 Lease</b>worker A takes the task</div><div class="arrow">&rarr;</div>
+    <div class="box in" style="--d:3.5"><b>2 Send</b>email, key = task id</div><div class="arrow">&rarr;</div>
+    <div class="box in" style="--d:5"><b class="bad">3 Worker dies</b>lease expires</div><div class="arrow">&rarr;</div>
+    <div class="box in" style="--d:7"><b>4 Reaper</b>task back to pending</div><div class="arrow">&rarr;</div>
+    <div class="box hot in" style="--d:9"><b class="ok">5 Worker B</b>same key: already sent, skipped</div>
+  </div>
+  <p class="lead in" style="--d:11">No lost work. No duplicate email. Covered by an automated kill test.</p>
+</section>
+
+<section class="card" id="local">
+  <div class="tag in" style="--d:.1">Local-first</div>
+  <h2 class="in" style="--d:.3">Runs completely inside your firm's own cloud.</h2>
+  <div class="row">
+    <div class="cloudbox in" style="--d:2;flex:2.2">
+      <div class="tag" style="margin-bottom:14px">Your network</div>
+      <div class="row">
+        <div class="box"><b>Silp</b>API, worker, web app</div>
+        <div class="box"><b>Your data</b>SQLite or your database, files on your disk</div>
+        <div class="box"><b>Your sandbox</b>your Docker</div>
+        <div class="box hot"><b>Ollama</b>local models, offline profile</div>
+      </div>
+    </div>
+    <div class="box dash in" style="--d:6"><b>Optional</b>OpenRouter cloud models, one setting away<br><span class="tag">SILP_MODEL_PROFILE</span></div>
+  </div>
+  <p class="lead in" style="--d:8">Offline profile: built and tested, speed not benchmarked yet.</p>
+</section>
+
+<section class="card" id="integrate">
+  <div class="tag in" style="--d:.1">Plugs in</div>
+  <h2 class="in" style="--d:.3">One core, four doors.</h2>
+  <div class="row">
+    <div class="box in" style="--d:1.5"><b>Web app</b>live in this video</div>
+    <div class="box in" style="--d:3"><b>REST + events</b>live, with API keys</div>
+    <div class="box hot in" style="--d:4.5"><b>MCP, for Amber</b>tested end to end</div>
+    <div class="box in" style="--d:6"><b>Telegram</b>built and tested; add a bot token to switch it on</div>
+  </div>
+</section>
+
+<section class="card" id="proof">
+  <div class="tag in" style="--d:.1">Proof</div>
+  <div class="row">
+    <div class="in" style="--d:.6"><div class="big">400</div><div class="cap">automated tests</div></div>
+    <div class="in" style="--d:1.6"><div class="big">96%</div><div class="cap">line coverage</div></div>
+    <div class="in" style="--d:2.6"><div class="big">100</div><div class="cap">accessibility score, every page</div></div>
+    <div class="in" style="--d:3.6"><div class="big">&lt;&#8377;1</div><div class="cap">a full job on a real model</div></div>
+  </div>
+  <p class="lead in" style="--d:6">Eval on synthetic data: parsing, landed cost, ranking and lead-time risk all correct. Real-world accuracy is the next step.</p>
+  <h2 class="in a" style="--d:9">Silp. The procurement teammate your whole site crew shares.</h2>
+</section>
+
+<script>
+window.show=(id)=>{document.querySelectorAll('.card').forEach(c=>c.classList.remove('on'));const c=document.getElementById(id);void c.offsetWidth;c.classList.add('on')};
+if(location.hash)show(location.hash.slice(1));
+</script></body></html>

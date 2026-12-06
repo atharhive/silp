@@ -18,7 +18,7 @@ Silp is an autonomous procurement agent for construction sites. You give it a jo
 
 On Indian sites, procurement lives in WhatsApp chats, phone calls and Excel. Quotes arrive in six places, nobody can say which one was cheapest including GST and freight, and a late delivery is found out on the day. Silp is named after *Shilpa Shastra*, India's ancient science of building.
 
-> **Honest status.** Everything below is built and tested (396 Python tests, 175 web tests, 13 browser tests, 96 % line coverage). What has **not** been done: a run against live models, live search, a live Telegram bot, or a VPS. Those need keys and a host that the repository does not contain. The accuracy table covers the deterministic skills on synthetic data only. See [Not done yet](#not-done-yet).
+> **Honest status.** Built and tested: 400 Python tests, 175 web tests, 14 browser tests, 96 % line coverage. Run live on a real model (Claude Haiku 5.5 via OpenRouter): planning, BOQ reading, quote parsing, levelling, lead-time check, PO approvals, and a skill written by the model and tested in the sandbox. Not done: a live search provider (the vendor registry is used), a live Telegram bot, offline-model benchmarks, and any deployment. See [Not done yet](#not-done-yet).
 
 ## Why it is different
 
@@ -221,9 +221,20 @@ make worker                           # in a second terminal
 
 For real jobs set `OPENROUTER_API_KEY` in `.env`. For the Skill Forge to write skills it needs a model too; without one you can still submit a skill by hand and review it.
 
-## Offline mode
+## Run it entirely in your own cloud
 
-`SILP_MODEL_PROFILE=offline` routes to [Ollama](https://ollama.com) at `OLLAMA_BASE_URL` using the models in `config/models.yaml`. This path is implemented and tested with fakes. It has not been measured on real hardware.
+Silp is built so a firm can run all of it inside its own network. There is no hosted service to depend on.
+
+- **One box, four processes.** API, worker, bot and MCP share one database and one permission layer. The database is a SQLite file by default.
+- **Your sandbox.** Skills the agent writes run in your own Docker (no network, read-only, 512 MB).
+- **Your models.** `SILP_MODEL_PROFILE=offline` sends every model call to [Ollama](https://ollama.com) at `OLLAMA_BASE_URL`, and a socket guard refuses any non-local connection in that mode. `cloud` and `cloud-lite` use OpenRouter instead; switching is one setting.
+- **Your files.** Documents, artifacts and invented skills live in folders you choose (`SILP_ARTIFACT_DIR`, `SILP_FORGE_DIR`).
+
+The offline path is implemented and tested with fakes. Its speed and accuracy on real hardware are **not benchmarked**.
+
+## Live run
+
+The recorded demo ran on `cloud-lite` (Claude Haiku 5.5 for every role). Two planned jobs and one invented skill took 5 model calls and cost about ₹0.8 (US$0.009) in total; a planning call costs about ₹0.1. Running the real model found and fixed four bugs that the scripted tests could not (task inputs came back empty, the model did not know file ids, the request had no token cap, and a skill could be planned with input it would refuse). See `docs/video/` to rerun it: `bash docs/video/prepare.sh` starts a clean stack and `node docs/video/record.mjs` replays the walkthrough.
 
 ## Use from Amber (any MCP agent)
 
@@ -247,7 +258,7 @@ Docs at `/docs`. More in [docs/interfaces.md](docs/interfaces.md) and `examples/
 
 ## Telegram
 
-Create a bot with @BotFather, put the token in `TELEGRAM_BOT_TOKEN`, run `make bot`. An admin issues a one-time link code (`POST /api/v1/admin/telegram/link-code`) and the user sends it to the bot. The bot is covered by tests that run without a token; it has not been run against Telegram.
+Telegram is built, tested without a bot token, and not yet run against Telegram. To switch it on: create a bot with @BotFather, put the token in `TELEGRAM_BOT_TOKEN`, run `make bot`. An admin issues a one-time link code (`POST /api/v1/admin/telegram/link-code`) and the user sends it to the bot. The bot is covered by tests that run without a token; it has not been run against Telegram.
 
 ## Trust and safety
 
@@ -305,9 +316,10 @@ docs/        design, interfaces, ADRs, demo script, deployment, pitch
 
 ## Not done yet
 
-- No live run with OpenRouter, a search provider or Telegram; no deployment; no demo video.
+- No live search provider (the vendor registry is used) and no live Telegram bot; both are ready to configure.
+- No deployment, by choice. `scripts/deploy_vps.sh` exists but has not been run.
 - No SMTP delivery (mail is written to files); no Docker Compose or `make up`.
-- No measurement of model-backed skills, cost per run, or offline mode.
+- No measurement of the offline model, scanned PDFs, or accuracy on real vendors' documents.
 - The unit table does not know `sheet`; those lines are reported as gaps.
 - A user's role cannot be changed after creation.
 - The Skill Forge is started on request; it does not yet start itself when the planner reports a gap.

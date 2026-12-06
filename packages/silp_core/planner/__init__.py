@@ -9,6 +9,7 @@ from silp_core.planner.models import (
     find_graph_issues,
 )
 from silp_core.planner.planner import (
+    DocRef,
     DoneTask,
     FailedTask,
     Planner,
@@ -18,6 +19,7 @@ from silp_core.planner.planner import (
 from silp_core.planner.service import PlanEditError, PlanningService
 
 __all__ = [
+    "DocRef",
     "DoneTask",
     "FailedTask",
     "PlanDraft",

@@ -37,6 +37,11 @@ class LLMClient(Protocol):
         ...
 
 
+# Without a cap OpenRouter reserves the model's maximum (65,536 tokens) against the account balance
+# and refuses with HTTP 402 when credit is low. Plans, extractions and skills fit well inside this.
+MAX_OUTPUT_TOKENS = 4000
+
+
 class OpenAICompatClient:
     """Talks to `{base_url}/chat/completions`. Never puts the API key in an error message."""
 
@@ -47,12 +52,14 @@ class OpenAICompatClient:
         http: httpx.AsyncClient,
         *,
         reports_cost: bool = False,
+        max_tokens: int = MAX_OUTPUT_TOKENS,
     ) -> None:
         self._url = base_url.rstrip("/") + "/chat/completions"
         self._api_key = api_key
         self._headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
         self._http = http
         self._reports_cost = reports_cost
+        self._max_tokens = max_tokens
 
     async def chat(
         self,
@@ -62,7 +69,12 @@ class OpenAICompatClient:
         json_schema: dict[str, Any] | None,
         timeout_seconds: float,
     ) -> LLMResponse:
-        body: dict[str, Any] = {"model": model, "messages": messages, "temperature": 0}
+        body: dict[str, Any] = {
+            "model": model,
+            "messages": messages,
+            "temperature": 0,
+            "max_tokens": self._max_tokens,
+        }
         if json_schema is not None:
             body["response_format"] = {
                 "type": "json_schema",

@@ -4,6 +4,8 @@ import json
 from dataclasses import dataclass
 from typing import Any
 
+from pydantic import ValidationError
+
 from silp_core.clock import Clock
 from silp_core.errors import StructuredOutputError
 from silp_core.llm import CallContext, Message, StructuredLLM
@@ -25,12 +27,23 @@ STRIPPED_INPUT_KEYS = ("approval_context",)
 
 
 @dataclass(frozen=True)
+class DocRef:
+    """An uploaded file the plan may point a task at."""
+
+    id: str
+    filename: str
+    kind: str
+
+
+@dataclass(frozen=True)
 class ProjectContext:
     """What the planner knows about the project."""
 
     name: str
     location: str
     start_date: str | None = None
+    id: str = ""
+    documents: tuple[DocRef, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -109,7 +122,9 @@ class Planner:
             except StructuredOutputError as exc:
                 return self._give_up(usage, attempt, exc.issues)
             usage = _sum_usage(usage, answer.usage)
-            issues = find_graph_issues(answer.value, known, existing)
+            issues = find_graph_issues(answer.value, known, existing) or self._input_issues(
+                answer.value
+            )
             if not issues:
                 return PlanResult(
                     status="ok",
@@ -155,6 +170,21 @@ class Planner:
             {"role": "system", "content": system},
             {"role": "user", "content": f"<job>\n{safe_text}\n</job>"},
         ]
+
+    def _input_issues(self, draft: PlanDraft) -> list[str]:
+        """A task its skill would refuse is sent back to the model now, not at run time."""
+        issues = []
+        for task in draft.tasks:
+            skill = self._registry.get(task.skill)
+            clean = {k: v for k, v in task.input.items() if k not in STRIPPED_INPUT_KEYS}
+            try:
+                skill.input_model.model_validate(clean)
+            except ValidationError as exc:
+                why = "; ".join(
+                    f"{'.'.join(map(str, e['loc'])) or 'input'}: {e['msg']}" for e in exc.errors()
+                )
+                issues.append(f"task {task.key} ({task.skill}): input is not valid ({why})")
+        return issues
 
     def _build(self, task: PlannedTask) -> PlanTask:
         skill = self._registry.get(task.skill)

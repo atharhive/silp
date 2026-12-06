@@ -1,6 +1,6 @@
 """PlanningService: runs the planner for a job and records the outcome as events (FR-01..03, 09)."""
 
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from typing import Any
 
 from sqlalchemy import select
@@ -13,13 +13,14 @@ from silp_core.events import EventStore, NewEvent
 from silp_core.llm import CallContext
 from silp_core.planner.models import PlanResult
 from silp_core.planner.planner import (
+    DocRef,
     DoneTask,
     FailedTask,
     Planner,
     ProjectContext,
     ReplanContext,
 )
-from silp_db.models import Job, Project, Task
+from silp_db.models import Document, Job, Project, Task
 from silp_schemas import Handoff
 
 ACTOR = "planner"
@@ -60,7 +61,9 @@ class PlanningService:
         trace = str(ULID())
         ctx = CallContext(trace_id=trace, job_id=job_id)
         try:
-            result = await self._planner.plan(job.text, _project_ctx(project), ctx)
+            result = await self._planner.plan(
+                job.text, _project_ctx(project, await self._docs(project.id)), ctx
+            )
         except BudgetExceeded as exc:
             await self._pause_for_budget(job_id, trace, exc)
             raise
@@ -155,7 +158,7 @@ class PlanningService:
         try:
             result = await self._planner.replan(
                 job.text,
-                _project_ctx(project),
+                _project_ctx(project, await self._docs(project.id)),
                 ReplanContext(done, FailedTask(failed.id, failed.skill), error),
                 ctx,
             )
@@ -196,6 +199,13 @@ class PlanningService:
             raise PlanEditError(f"project {job.project_id} not found")
         return job, project
 
+    async def _docs(self, project_id: str) -> Sequence[Document]:
+        async with self._sessions() as session:
+            rows = await session.scalars(
+                select(Document).where(Document.project_id == project_id).order_by(Document.id)
+            )
+            return rows.all()
+
     async def _set_job(self, job_id: str, trace: str, status: str) -> None:
         await self._store.append(
             NewEvent("job_status_changed", ACTOR, trace, {"status": status}, job_id=job_id)
@@ -214,9 +224,10 @@ class PlanningService:
         await self._set_job(job_id, trace, "paused")
 
 
-def _project_ctx(project: Project) -> ProjectContext:
+def _project_ctx(project: Project, docs: Sequence[Document] = ()) -> ProjectContext:
     start = project.start_date.date().isoformat() if project.start_date else None
-    return ProjectContext(project.name, project.location, start)
+    refs = tuple(DocRef(d.id, d.filename, d.kind) for d in docs)
+    return ProjectContext(project.name, project.location, start, project.id, refs)
 
 
 def _summary(result: PlanResult) -> dict[str, Any]:

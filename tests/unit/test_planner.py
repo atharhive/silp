@@ -4,10 +4,12 @@ import json
 from datetime import timedelta
 
 import pytest
+from pydantic import BaseModel
 
 from silp_core.errors import StructuredOutputError
 from silp_core.llm import CallContext
 from silp_core.planner import (
+    DocRef,
     DoneTask,
     FailedTask,
     PlanDraft,
@@ -20,7 +22,16 @@ from silp_core.skills import SkillRegistry
 from silp_prompts import render
 from support import START, StepClock, assert_snapshot
 from support_llm import FakeStructuredLLM
-from support_skills import EchoSkill, GatedSkill
+from support_skills import EchoSkill, GatedSkill, _Base
+
+
+class NeedsProject(BaseModel):
+    project_id: str
+
+
+class NeedsProjectSkill(_Base):
+    input_model = NeedsProject
+
 
 CTX = CallContext(trace_id="01TRACE", job_id="01JOB")
 PROJECT = ProjectContext("Block A office", "Pune", "2026-12-01")
@@ -138,3 +149,36 @@ def test_planner_prompt_snapshot() -> None:
         replan=None,
     )
     assert_snapshot("planner_prompt.txt", text)
+
+
+async def test_a_task_the_skill_would_refuse_goes_back_to_the_model() -> None:
+    """The real model once returned `input: {}` for skills that need a project id (live run)."""
+    registry = SkillRegistry()
+    registry.register(NeedsProjectSkill("needs_project"))
+    bad = PlanDraft(tasks=[task("t1", "needs_project")])
+    good = PlanDraft(tasks=[task("t1", "needs_project", project_id="P1")])
+    llm = FakeStructuredLLM([bad, good])
+    result = await Planner(llm, registry, StepClock(step=timedelta(0))).plan("x", PROJECT, CTX)
+    assert result.status == "ok" and result.attempts == 2
+    assert "project_id" in llm.calls[1][-1]["content"]
+
+
+def test_the_prompt_lists_the_project_id_and_uploaded_files() -> None:
+    project = ProjectContext("Block A", "Pune", None, "P1", (DocRef("D1", "boq.csv", "csv"),))
+    text = render(
+        "planner", today="2026-12-06", project=project, skills=[], task_types=[], replan=None
+    )
+    assert "Project id: P1" in text and "D1: boq.csv (csv)" in text
+
+
+def test_the_model_sees_task_input_as_json_text_and_we_read_it_back() -> None:
+    """Strict structured output cannot express a free-form object, so the live model sent `{}`."""
+    schema = PlanDraft.model_json_schema()["$defs"]["PlannedTask"]["properties"]["input"]
+    assert schema["type"] == "string"
+    draft = PlanDraft.model_validate(
+        {"tasks": [{"key": "t1", "type": "extract_bom", "skill": "echo", "description": "x",
+                    "input": '{"project_id": "P1"}'}]}
+    )  # fmt: skip
+    assert draft.tasks[0].input == {"project_id": "P1"}
+    blank = {"key": "t", "type": "extract_bom", "skill": "e", "description": "x", "input": ""}
+    assert PlanDraft.model_validate({"tasks": [blank]}).tasks[0].input == {}

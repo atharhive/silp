@@ -50,6 +50,7 @@ async def test_success_parses_text_tokens_and_cost_and_sends_expected_request() 
     assert req.headers["authorization"] == f"Bearer {API_KEY}"
     body = json.loads(req.content)
     assert body["temperature"] == 0 and body["usage"] == {"include": True}
+    assert body["max_tokens"] == 4000  # OpenRouter otherwise reserves 65,536 tokens of credit
     assert body["response_format"]["json_schema"]["schema"] == SCHEMA
 
 

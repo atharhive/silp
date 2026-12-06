@@ -20,6 +20,11 @@ profiles:
     planner:   { provider: openrouter, model: anthropic/claude-sonnet-5.5 }
     extractor: { provider: openrouter, model: anthropic/claude-haiku-5.5 }
     forge:     { provider: openrouter, model: anthropic/claude-sonnet-5.5 }
+  # Same providers, Haiku for every role: about 20x cheaper per call. For low-credit accounts.
+  cloud-lite:
+    planner:   { provider: openrouter, model: anthropic/claude-haiku-5.5 }
+    extractor: { provider: openrouter, model: anthropic/claude-haiku-5.5 }
+    forge:     { provider: openrouter, model: anthropic/claude-haiku-5.5 }
   offline:
     planner:   { provider: ollama, model: "qwen2.5:14b-instruct" }
     extractor: { provider: ollama, model: "qwen2.5:7b-instruct" }

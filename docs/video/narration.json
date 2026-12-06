@@ -1,0 +1,66 @@
+[
+ {
+  "id": "problem",
+  "text": "Building a site means buying hundreds of things, and today that happens in chat groups, calls and spreadsheets. Nobody can say which quote is really cheapest once tax and freight are in, and a late delivery shows up on the day."
+ },
+ {
+  "id": "title",
+  "text": "This is Silp, a procurement teammate. It reads your bill of quantities, finds vendors, asks for quotes, compares the bids and flags delays. It stops to ask a person whenever money or risk is involved. Built for the Kaya A I Grand Challenge, Track One."
+ },
+ {
+  "id": "overview",
+  "text": "This is the real product, running on a real model. A project, its files, and everything that needs attention in one place."
+ },
+ {
+  "id": "plan",
+  "text": "Let's give it a job in plain English. Read the B O Q, find steel and cement vendors in Baner, and send the quote request. A language model turns that into a plan, and the whole planning call costs less than ten paise."
+ },
+ {
+  "id": "run",
+  "text": "The plan is a graph of small tasks, and each one runs a specialist skill. Open the first step, and every line of the bill of quantities is traced back to its row in the source file."
+ },
+ {
+  "id": "rfq",
+  "text": "Sending the request is irreversible, so Silp stops and asks. The project manager sees what will be sent and to whom, and approves with one click."
+ },
+ {
+  "id": "compare",
+  "text": "Later the vendors reply. We upload their three quotes and ask for the comparison, the delay check and the purchase order in one request. The planner sees the new files, and builds a fresh plan: read each quote, compare, check lead times, draft the order."
+ },
+ {
+  "id": "bids",
+  "text": "Silp compares them on landed cost, with tax and freight included. Two vendors skipped lines. Those show as gaps, never as zero. The only complete bid is recommended, and every number links back to its source, with a confidence score."
+ },
+ {
+  "id": "po",
+  "text": "The purchase order goes to the project manager first, then to finance, in order, because of its size. Silp issues nothing until both say yes."
+ },
+ {
+  "id": "forge_ask",
+  "text": "Now my favourite part. Say Silp has no skill for a job, like turning a rebar schedule into steel weights. We ask for one. A real model writes the skill, its schemas and its tests. A static scan refuses anything dangerous: no files, no network, no eval. Then the tests run in a locked-down container, with no network and a read-only disk."
+ },
+ {
+  "id": "forge_review",
+  "text": "Its tests passed, and the author's own risk notes are listed for review. But nothing is active yet. An admin reads the code, the scan and the tests, and only then approves. Silp grows, and a person stays in control."
+ },
+ {
+  "id": "arch",
+  "text": "Under the hood, the web app, Telegram, the A P I and M C P are doors into one core with one permission layer. A planner builds the task graph, an executor runs each skill, and a trust layer checks citations, grounding and confidence before anything moves on. Every step is written to an append-only event log."
+ },
+ {
+  "id": "durable",
+  "text": "That log is why it survives crashes. Kill the worker in the middle of a job, and the lease expires. Another worker picks up the same step, and an idempotency key stops the email from going out twice. This is covered by a test."
+ },
+ {
+  "id": "local",
+  "text": "And it can run entirely inside your firm. Your database, your Docker sandbox, and an offline profile that sends every model call to a local Ollama server, so nothing has to leave your network. The offline path is built and tested; we have not benchmarked its speed yet."
+ },
+ {
+  "id": "integrate",
+  "text": "Other agents, like Amber, call the same abilities over M C P. Telegram is built and tested as well. Add a bot token, and your site team can approve from their phone."
+ },
+ {
+  "id": "proof",
+  "text": "Four hundred automated tests. Ninety six percent coverage. An evaluation where the deterministic skills score perfectly on synthetic data. And a full job on a real model costs under one rupee. Silp. The procurement teammate your whole site crew shares."
+ }
+]
