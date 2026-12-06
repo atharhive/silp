@@ -53,7 +53,7 @@ explicit_package_bases = true
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-pythonpath = ["packages", "apps"]
+pythonpath = ["packages", "apps", "tests"]
 markers = ["live: calls real models or networks; excluded from default CI"]
 addopts = "-m 'not live'"
 

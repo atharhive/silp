@@ -117,6 +117,8 @@ class Task(TimestampMixin, Base):
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     idempotency_key: Mapped[str | None] = mapped_column(String(128))
     wake_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
+    lease_owner: Mapped[str | None] = mapped_column(String(64))
+    lease_expires_at: Mapped[datetime | None] = mapped_column(UTCDateTime)
 
 
 class Event(Base):
@@ -148,7 +150,10 @@ class Checkpoint(Base):
 class Approval(TimestampMixin, Base):
     __tablename__ = "approvals"
     id: Mapped[str] = _pk()
+    job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id"), index=True)
     task_id: Mapped[str] = mapped_column(ForeignKey("tasks.id"))
+    step_index: Mapped[int] = mapped_column(Integer, default=0)
+    amount_limited: Mapped[bool] = mapped_column(Boolean, default=False)
     action: Mapped[str] = mapped_column(String(64))
     amount_inr: Mapped[float | None] = mapped_column(Float)
     required_role: Mapped[str] = mapped_column(String(32))

@@ -11,15 +11,15 @@ from typing import Any
 from sqlalchemy import delete, inspect, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from silp_core.errors import ProjectionError
+from silp_core.errors import ClaimConflict, LeaseLost, ProjectionError
 from silp_core.events.types import StoredEvent
-from silp_db.models import Base, Job, Task, UTCDateTime
+from silp_db.models import Approval, Base, Job, Task, UTCDateTime
 
 Handler = Callable[[AsyncSession, StoredEvent], Awaitable[None]]
 
 # Tables rebuilt from events for one job, in dependency order for snapshots (parents first).
-# Deletion goes in reverse. Later milestones add approvals, handoffs and artifacts here.
-JOB_TABLES: tuple[type[Base], ...] = (Job, Task)
+# Deletion goes in reverse. Later milestones add handoffs and artifacts here.
+JOB_TABLES: tuple[type[Base], ...] = (Job, Task, Approval)
 
 
 def _job_id(event: StoredEvent) -> str:
@@ -76,13 +76,28 @@ async def _plan_created(session: AsyncSession, event: StoredEvent) -> None:
         )
 
 
+async def _get_task(session: AsyncSession, task_id: str, event: StoredEvent) -> Task:
+    task = await session.get(Task, task_id)
+    if task is None:
+        raise ProjectionError(f"task {task_id} not found (seq {event.seq})")
+    return task
+
+
+def _clear_lease(task: Task) -> None:
+    task.lease_owner = None
+    task.lease_expires_at = None
+
+
 async def _task_status_changed(session: AsyncSession, event: StoredEvent) -> None:
     p = event.payload
-    task = await session.get(Task, p["task_id"])
-    if task is None:
-        raise ProjectionError(f"task {p['task_id']} not found (seq {event.seq})")
+    task = await _get_task(session, p["task_id"], event)
+    owner = p.get("owner")
+    if owner is not None and task.lease_owner != owner:
+        raise LeaseLost(f"task {task.id} is leased to {task.lease_owner}, not {owner}")
     task.status = p["status"]
     task.updated_at = event.ts_sim
+    if p["status"] != "running":
+        _clear_lease(task)
     if "attempts" in p:
         task.attempts = p["attempts"]
     if "output_envelope" in p:
@@ -93,11 +108,75 @@ async def _task_status_changed(session: AsyncSession, event: StoredEvent) -> Non
         task.wake_at = datetime.fromisoformat(p["wake_at"]) if p["wake_at"] else None
 
 
+async def _task_leased(session: AsyncSession, event: StoredEvent) -> None:
+    """Claim a task. Doubles as compare-and-swap: only a pending, due task can be leased."""
+    p = event.payload
+    task = await _get_task(session, p["task_id"], event)
+    job = await session.get(Job, task.job_id)
+    if job is None or job.status != "running":
+        raise ClaimConflict(f"job of task {task.id} is not running")
+    if task.status != "pending" or (task.wake_at is not None and task.wake_at > event.ts_sim):
+        raise ClaimConflict(f"task {task.id} is not claimable (status {task.status})")
+    task.status = "running"
+    task.attempts += 1
+    task.lease_owner = p["owner"]
+    task.lease_expires_at = datetime.fromisoformat(p["lease_expires_at"])
+    task.wake_at = None
+    task.updated_at = event.ts_sim
+
+
+async def _task_lease_expired(session: AsyncSession, event: StoredEvent) -> None:
+    """Return a crashed task to pending, but only if its lease has really run out."""
+    task = await _get_task(session, event.payload["task_id"], event)
+    expired = task.lease_expires_at is not None and task.lease_expires_at <= event.ts_sim
+    if task.status != "running" or not expired:
+        raise ClaimConflict(f"task {task.id} has no expired lease")
+    task.status = "pending"
+    _clear_lease(task)
+    task.updated_at = event.ts_sim
+
+
+async def _approval_requested(session: AsyncSession, event: StoredEvent) -> None:
+    p = event.payload
+    session.add(
+        Approval(
+            id=p["approval_id"],
+            job_id=_job_id(event),
+            task_id=p["task_id"],
+            step_index=p["step_index"],
+            amount_limited=p["amount_limited"],
+            action=p["action"],
+            amount_inr=p.get("amount_inr"),
+            required_role=p["required_role"],
+            status="pending",
+            created_at=event.ts_sim,
+            updated_at=event.ts_sim,
+        )
+    )
+
+
+async def _approval_decided(session: AsyncSession, event: StoredEvent) -> None:
+    p = event.payload
+    approval = await session.get(Approval, p["approval_id"])
+    if approval is None or approval.status != "pending":
+        raise ProjectionError(f"approval {p['approval_id']} is not pending (seq {event.seq})")
+    approval.status = p["decision"]
+    approval.decided_by = p["decided_by"]
+    approval.decided_at = event.ts_sim
+    approval.channel = p.get("channel")
+    approval.reason = p.get("reason")
+    approval.updated_at = event.ts_sim
+
+
 HANDLERS: dict[str, Handler] = {
     "job_created": _job_created,
     "job_status_changed": _job_status_changed,
     "plan_created": _plan_created,
     "task_status_changed": _task_status_changed,
+    "task_leased": _task_leased,
+    "task_lease_expired": _task_lease_expired,
+    "approval_requested": _approval_requested,
+    "approval_decided": _approval_decided,
 }
 
 

@@ -1,68 +1,18 @@
 """Event store: ordering, projections, immutability, checkpoints, rebuild (PRD M2)."""
 
 import asyncio
-from collections.abc import AsyncIterator
-from datetime import UTC, datetime, timedelta
-from pathlib import Path
+from datetime import UTC, datetime
 from typing import Any
 
 import pytest
 from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.exc import DatabaseError
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from silp_core.clock import SimClock
 from silp_core.errors import ProjectionError
-from silp_core.events import EventStore, NewEvent, projections
-from silp_db.engine import create_all, create_engine, session_factory
-from silp_db.models import Checkpoint, Job, Project, Task, User
-
-START = datetime(2026, 12, 6, 9, 0, tzinfo=UTC)
-JOB = "01JOB00000000000000000000A"
-T1, T2 = "01TASK0000000000000000001", "01TASK0000000000000000002"
-
-
-class StepClock(SimClock):
-    """Advances one simulated minute per reading so every event has a distinct ts_sim."""
-
-    def __init__(self) -> None:
-        super().__init__(START, wall=lambda: 0.0)
-        self._t = START
-
-    def now(self) -> datetime:
-        self._t += timedelta(minutes=1)
-        return self._t
-
-
-@pytest.fixture
-async def engine(tmp_path: Path) -> AsyncIterator[AsyncEngine]:
-    eng = create_engine(f"sqlite+aiosqlite:///{tmp_path / 'events.sqlite'}")
-    await create_all(eng)
-    sessions = session_factory(eng)
-    async with sessions() as s, s.begin():
-        s.add(
-            Project(
-                id="01PROJ", name="Block A", location="Pune", created_at=START, updated_at=START
-            )
-        )
-        s.add(
-            User(id="01USER", name="Ravi", role="site_engineer", created_at=START, updated_at=START)
-        )
-    yield eng
-    await eng.dispose()
-
-
-@pytest.fixture
-def sessions(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
-    return session_factory(engine)
-
-
-def make_store(sessions: async_sessionmaker[AsyncSession], every: int = 50) -> EventStore:
-    return EventStore(sessions, StepClock(), checkpoint_every=every)
-
-
-def ev(type_: str, payload: dict[str, Any], **kw: Any) -> NewEvent:
-    return NewEvent(type=type_, actor="test", trace_id="01TRACE", payload=payload, **kw)
+from silp_core.events import EventStore, projections
+from silp_db.models import Checkpoint, Job, Task
+from support import JOB, T1, T2, ev, make_store
 
 
 async def run_job(store: EventStore) -> None:
