@@ -1,8 +1,8 @@
 """Confidence formula (T-CONF-01) and handoff policy (T-CONF-02)."""
 
 import pytest
-from envelope_factory import make_envelope
 
+from envelope_factory import make_envelope
 from silp_core.trust import ConfidenceWeights, apply_handoff_policy, compute_confidence
 from silp_schemas import ConfidenceBreakdown
 
