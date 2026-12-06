@@ -88,3 +88,15 @@ def breakdown(
         self_consistency=clamp(self_consistency),
         parse_quality=clamp(parse_quality),
     )
+
+
+def add_usage(a: Usage, b: Usage) -> Usage:
+    """Sum two usages (tokens, cost, latency); the later model name wins."""
+    return Usage(
+        model=b.model or a.model,
+        prompt_tokens=a.prompt_tokens + b.prompt_tokens,
+        completion_tokens=a.completion_tokens + b.completion_tokens,
+        cost_usd=a.cost_usd + b.cost_usd,
+        cost_inr=a.cost_inr + b.cost_inr,
+        latency_ms=a.latency_ms + b.latency_ms,
+    )

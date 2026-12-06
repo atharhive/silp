@@ -57,10 +57,11 @@ BAG = "bag"
 def canonical(unit: str) -> str:
     """Normalise a unit string ("Tonnes", "MT.") to its canonical name, or raise UnitError."""
     key = " ".join(unit.strip().lower().rstrip(".").split())
-    key = _ALIASES.get(key, key)
-    key = _ALIASES.get(key + ".", key)
-    if key == BAG or key in _UNITS:
-        return key
+    for candidate in (key, key.removesuffix("s")):  # "Bags" -> "bag", "cum" stays "cum"
+        candidate = _ALIASES.get(candidate, candidate)
+        candidate = _ALIASES.get(candidate + ".", candidate)
+        if candidate == BAG or candidate in _UNITS:
+            return candidate
     raise UnitError(f"unknown unit {unit!r}")
 
 
