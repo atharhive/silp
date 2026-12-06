@@ -65,7 +65,7 @@ async def test_without_a_key_the_system_runs_and_says_what_is_missing(tmp_path: 
     rt = await runtime(tmp_path)
     assert rt.model_ready is False
     admin = await Authenticator(rt.sessions, rt.clock).create_api_key("root", "admin")
-    api = create_app(rt)
+    api = create_app(rt.app, rt.admin, rt.limiter, on_close=rt.aclose)
     transport = ASGITransport(app=api)
     # the lifespan also starts the MCP session manager
     async with (

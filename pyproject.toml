@@ -12,6 +12,7 @@ dependencies = [
     "fastapi>=0.165.2",
     "greenlet>=3.5.6",
     "httpx>=0.29.0",
+    "httpx2>=2.18.0",
     "jinja2>=3.1.6",
     "mcp>=2.3.0",
     "openpyxl>=3.1.5",
@@ -44,7 +45,7 @@ package = false
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["packages", "apps", "tests"]
+src = ["packages", "apps", "examples", "tests"]
 extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
@@ -56,8 +57,8 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF", "ASYNC"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["packages", "apps"]
-mypy_path = "packages:apps"
+files = ["packages", "apps", "examples"]
+mypy_path = "packages:apps:examples"
 explicit_package_bases = true
 
 [[tool.mypy.overrides]]
@@ -68,7 +69,7 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-pythonpath = ["packages", "apps", "tests"]
+pythonpath = ["packages", "apps", "examples", "tests"]
 markers = ["live: calls real models or networks; excluded from default CI"]
 addopts = "-m 'not live'"
 

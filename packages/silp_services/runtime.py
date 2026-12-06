@@ -64,6 +64,7 @@ class Settings:
     sim_speed: float = 1.0
     search_provider: str = "registry"
     rate_limit_per_minute: int = 120
+    allowed_hosts: tuple[str, ...] = ()  # public host names the MCP endpoint answers to
     secrets: Mapping[str, str] | None = None  # API keys by env var name, never logged
 
     @classmethod
@@ -82,6 +83,9 @@ class Settings:
             sim_speed=float(e.get("SILP_SIM_SPEED", defaults.sim_speed)),
             search_provider=e.get("SILP_SEARCH_PROVIDER", defaults.search_provider),
             rate_limit_per_minute=int(e.get("SILP_RATE_LIMIT", defaults.rate_limit_per_minute)),
+            allowed_hosts=tuple(
+                h.strip() for h in e.get("SILP_ALLOWED_HOSTS", "").split(",") if h.strip()
+            ),
             secrets={
                 k: v
                 for k, v in e.items()

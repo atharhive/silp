@@ -7,11 +7,12 @@ the environment for stdio.
 """
 
 import json
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from typing import Any
 
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.transport_security import TransportSecuritySettings
 from starlette.applications import Starlette
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -229,10 +230,32 @@ class ApiKeyGate:
         await self._inner(scope, receive, send)
 
 
+LOCAL_HOSTS = ("localhost", "127.0.0.1", "[::1]")
+
+
+def transport_security(extra_hosts: Sequence[str] = ()) -> TransportSecuritySettings:
+    """DNS-rebinding protection that accepts local names (with or without a port) plus `extra`.
+
+    Behind a reverse proxy the public name arrives in the Host header, so deployments list it
+    in SILP_ALLOWED_HOSTS. Anything else is refused.
+    """
+    hosts = [h for name in (*LOCAL_HOSTS, *extra_hosts) for h in (name, f"{name}:*")]
+    origins = [f"{scheme}://{h}" for h in hosts for scheme in ("http", "https")]
+    return TransportSecuritySettings(
+        enable_dns_rebinding_protection=True, allowed_hosts=hosts, allowed_origins=origins
+    )
+
+
 def create_http_app(
-    app: SilpApp, *, limiter: RateLimiter | None = None, path: str = "/mcp"
+    app: SilpApp,
+    *,
+    limiter: RateLimiter | None = None,
+    path: str = "/mcp",
+    allowed_hosts: Sequence[str] = (),
 ) -> Starlette:
     """Streamable HTTP MCP at `path`, behind the API-key gate."""
-    inner = build_mcp(app, limiter=limiter).streamable_http_app(streamable_http_path=path)
+    inner = build_mcp(app, limiter=limiter).streamable_http_app(
+        streamable_http_path=path, transport_security=transport_security(allowed_hosts)
+    )
     inner.add_middleware(ApiKeyGate, app=app)
     return inner
