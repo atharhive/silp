@@ -196,6 +196,24 @@ class SilpApp:
         }
         return job
 
+    async def list_jobs(
+        self, who: Principal, project_id: str, limit: int = 20
+    ) -> list[dict[str, Any]]:
+        """A project's jobs, newest first (summary only)."""
+        await self._require_project(who, project_id, "view_project")
+        async with self.sessions() as session:
+            rows = (
+                await session.scalars(
+                    select(Job)
+                    .where(Job.project_id == project_id)
+                    .order_by(Job.created_at.desc(), Job.id.desc())
+                    .limit(min(max(limit, 1), 100))
+                )
+            ).all()
+        return [
+            {"id": j.id, "status": j.status, "text": j.text, "channel": j.channel} for j in rows
+        ]
+
     async def get_job(self, who: Principal, job_id: str) -> dict[str, Any]:
         """Status, plan, tasks, pending approvals and each finished task's envelope."""
         job = await self._job_for(who, job_id)
