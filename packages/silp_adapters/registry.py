@@ -36,3 +36,7 @@ class YamlVendorRegistry:
         ]
         here = (city or "").lower().strip()
         return sorted(matches, key=lambda v: (v.city.lower() != here, v.name))
+
+    def emails(self) -> dict[str, str]:
+        """Vendor id to email address, for vendors that have one (who an approved PO goes to)."""
+        return {v.id: v.email for v in self._vendors if v.email}
