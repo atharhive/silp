@@ -179,6 +179,10 @@ def create_api(
     async def start_job(body: NewJob, p: Me) -> dict[str, Any]:
         return await app.start_job(p, body.project_id, body.text)
 
+    @v1.get("/jobs")
+    async def list_jobs(project_id: str, p: Me, limit: int = 20) -> list[dict[str, Any]]:
+        return await app.list_jobs(p, project_id, limit)
+
     @v1.get("/jobs/{job_id}")
     async def get_job(job_id: str, p: Me) -> dict[str, Any]:
         return await app.get_job(p, job_id)
