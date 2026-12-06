@@ -126,3 +126,13 @@ class Authenticator:
             key = await session.get(ApiKey, key_id)
             if key is not None and key.revoked_at is None:
                 key.revoked_at = self._clock.now()
+
+    async def principal_for_telegram(self, telegram_user_id: int) -> Principal:
+        """The principal for a linked Telegram account, or AuthError when it is not linked."""
+        async with self._sessions() as session:
+            user = await session.scalar(
+                select(User).where(User.telegram_user_id == telegram_user_id)
+            )
+        if user is None or not user.is_active:
+            raise AuthError("this Telegram account is not linked; ask an admin for a link code")
+        return Principal(user_id=user.id, role=user.role, name=user.name)  # type: ignore[arg-type]

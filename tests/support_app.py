@@ -2,15 +2,19 @@
 
 from pathlib import Path
 
+from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from silp_adapters.artifacts import LocalArtifactStore
+from silp_api import create_api
 from silp_core.executor import ApprovalService
 from silp_core.planner import PlanDraft, Planner, PlanningService
 from silp_core.policy import PolicyEngine, Role, load_policy
 from silp_core.skills import Skill
+from silp_services.admin import AdminService
 from silp_services.app import SilpApp
 from silp_services.auth import Authenticator, Principal
+from silp_services.ratelimit import RateLimiter
 from support_llm import FakeStructuredLLM
 from support_rig import POLICY, Rig
 
@@ -55,3 +59,15 @@ class AppRig:
     async def secret_for(self, role: Role) -> tuple[str, str]:
         key_id, secret = await self.auth.create_api_key(role, role)
         return key_id, secret
+
+    @property
+    def admin(self) -> AdminService:
+        return AdminService(self.rig.sessions, self.rig.clock, self.app.policy, self.auth)
+
+    def client(self, rate_limit: int = 1000) -> AsyncClient:
+        """An HTTP client talking to the real FastAPI app in-process."""
+        api = create_api(self.app, self.admin, RateLimiter(self.rig.clock, limit=rate_limit))
+        return AsyncClient(
+            transport=ASGITransport(app=api, raise_app_exceptions=False),
+            base_url="http://silp.test",
+        )

@@ -4,8 +4,10 @@ The REST API, the MCP server and the Telegram bot are thin shells over this clas
 rules (who may do what, size limits, what an interface may never execute) live in one place.
 """
 
+import asyncio
 import hashlib
 import zipfile
+from collections.abc import AsyncIterator
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from io import BytesIO
@@ -35,6 +37,7 @@ from silp_core.trust import DEFAULT_THRESHOLD, apply_handoff_policy, enforce_cit
 from silp_db.models import (
     Approval,
     Document,
+    Event,
     Job,
     ModelCall,
     Project,
@@ -243,26 +246,58 @@ class SilpApp:
             for e in await self.store.read(job_id=job_id, after_seq=after_seq, limit=limit)
         ]
 
-    async def stream_scope(self, who: Principal) -> set[str] | None:
-        """Job ids the caller may stream events for, or None for all (used by SSE filtering)."""
-        if not who.project_scope and who.role in (
-            "admin",
-            "project_manager",
-            "finance",
-            "viewer",
-            "service",
-        ):
-            return None
+    async def latest_seq(self) -> int:
+        """The highest event sequence number so far (0 when there are none)."""
         async with self.sessions() as session:
-            rows = (await session.scalars(select(Job))).all()
-        allowed: set[str] = set()
-        for job in rows:
-            try:
-                await self._require_project(who, job.project_id, "view_project")
-            except (PermissionDenied, NotFound):
-                continue
-            allowed.add(job.id)
-        return allowed
+            return int(await session.scalar(select(func.max(Event.seq))) or 0)
+
+    async def stream_events(
+        self,
+        who: Principal,
+        after_seq: int,
+        *,
+        poll_seconds: float = 0.5,
+        max_events: int | None = None,
+    ) -> AsyncIterator[dict[str, Any]]:
+        """Events the caller may see, as they happen, starting after `after_seq`.
+
+        Visibility is decided per event, so a job created after the client connected is
+        covered and another project's events are never sent. Ends after `max_events` if given;
+        otherwise runs until the consumer stops iterating (client disconnect).
+        """
+        seen: dict[str, bool] = {}
+        sent = 0
+        cursor = after_seq
+        while True:
+            for event in await self.store.read(after_seq=cursor, limit=200):
+                cursor = event.seq
+                if not await self._event_visible(who, event, seen):
+                    continue
+                yield _event(event)
+                sent += 1
+                if max_events is not None and sent >= max_events:
+                    return
+            await asyncio.sleep(poll_seconds)
+
+    async def _event_visible(
+        self, who: Principal, event: StoredEvent, seen: dict[str, bool]
+    ) -> bool:
+        project_id: str | None
+        if event.job_id is not None:
+            if event.job_id not in seen:
+                async with self.sessions() as session:
+                    job = await session.get(Job, event.job_id)
+                seen[event.job_id] = job is not None and await self._can_view(who, job.project_id)
+            return seen[event.job_id]
+        project_id = event.payload.get("project_id")
+        return project_id is not None and await self._can_view(who, project_id)
+
+    async def _can_view(self, who: Principal, project_id: str) -> bool:
+        try:
+            await self._require_project(who, project_id, "view_project")
+        except (PermissionDenied, NotFound):
+            return False
+        return True
 
     # ---- documents ----------------------------------------------------------------------------
 
@@ -276,6 +311,7 @@ class SilpApp:
             raise InvalidRequest(f"file is larger than {MAX_UPLOAD_BYTES // 2**20} MB", status=413)
         if not data:
             raise InvalidRequest("the file is empty")
+        filename = filename.replace("\\", "/").rsplit("/", 1)[-1].strip() or "upload"
         kind = _sniff_content(filename, data)
         doc_id = await self.artifacts.put(filename, data, _MIME[kind])
         now = self.clock.now()
