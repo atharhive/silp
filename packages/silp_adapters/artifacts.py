@@ -2,26 +2,16 @@
 
 import asyncio
 import json
-from dataclasses import dataclass
 from pathlib import Path
 
 from ulid import ULID
 
 from silp_core.errors import SilpError
+from silp_core.skills.ports import Artifact
 
 
 class ArtifactNotFound(SilpError):
     """No stored artifact has this id."""
-
-
-@dataclass(frozen=True)
-class Artifact:
-    """A stored file."""
-
-    id: str
-    name: str
-    mime: str
-    data: bytes
 
 
 class LocalArtifactStore:

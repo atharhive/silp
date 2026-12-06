@@ -18,10 +18,10 @@ from silp_core.procurement.leveling import (
     level,
 )
 from silp_core.skills import SkillContext
+from silp_core.skills.ports import ArtifactPort
 from silp_schemas import Handoff, SilpEnvelope
 from silp_skills.builder import EnvelopeBuilder, breakdown
 from silp_skills.config import SkillsConfig
-from silp_skills.ports import ArtifactPort
 from silp_skills.shapes import BomItem, Quote
 
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"

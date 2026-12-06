@@ -1,0 +1,50 @@
+"""What skills need from the outside world, as protocols. Adapters implement these."""
+
+from dataclasses import dataclass
+from typing import Protocol
+
+
+@dataclass(frozen=True)
+class Artifact:
+    """A stored file."""
+
+    id: str
+    name: str
+    mime: str
+    data: bytes
+
+
+class ArtifactPort(Protocol):
+    """Stores and fetches files by document id."""
+
+    async def put(self, name: str, data: bytes, mime: str = ...) -> str:
+        """Store bytes; return the new document id."""
+        ...
+
+    async def get(self, doc_id: str) -> Artifact:
+        """Fetch a stored file."""
+        ...
+
+
+@dataclass(frozen=True)
+class RegistryVendor:
+    """A vendor from the project's own registry (sample vendors in sandbox mode)."""
+
+    id: str
+    name: str
+    city: str
+    categories: tuple[str, ...]
+    website: str | None
+    email: str | None
+    gstin: str | None
+    established: int | None
+    evidence: str
+    is_sample: bool = False
+
+
+class VendorRegistry(Protocol):
+    """Vendors Silp already knows about."""
+
+    async def find(self, category: str, city: str | None = None) -> list[RegistryVendor]:
+        """Vendors that supply `category`, same-city ones first."""
+        ...

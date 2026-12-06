@@ -1,0 +1,48 @@
+# Fictional sample vendors for demo and sandbox mode (PRD 16). None of these businesses exist.
+# Names are prefixed "Sample —" everywhere they are shown. Email domains use .example (RFC 2606).
+vendors:
+  - id: sample-acme-steel
+    name: "Sample — Acme Steel Traders"
+    city: Pune
+    website: https://acme-steel.example
+    email: sales@acme-steel.example
+    categories: [steel, tmt, binding wire]
+    gstin: 27AAAAA0000A1Z5
+    established: 2004
+    evidence: "Sample — Acme Steel Traders, Pune. Stockist of Fe500D TMT bars and binding wire since 2004. GSTIN 27AAAAA0000A1Z5."
+  - id: sample-budget-bars
+    name: "Sample — Budget Bars Co"
+    city: Pimpri-Chinchwad
+    website: https://budget-bars.example
+    email: quotes@budget-bars.example
+    categories: [steel, tmt]
+    gstin: 27BBBBB1111B1Z6
+    established: 2015
+    evidence: "Sample — Budget Bars Co, Pimpri-Chinchwad. Low-cost TMT bars, minimum order 10 MT. GSTIN 27BBBBB1111B1Z6."
+  - id: sample-city-supply
+    name: "Sample — City Building Supply"
+    city: Pune
+    website: https://city-supply.example
+    email: orders@city-supply.example
+    categories: [steel, tmt, cement, aggregates]
+    gstin: 27CCCCC2222C1Z7
+    established: 1998
+    evidence: "Sample — City Building Supply, Pune. TMT bars, OPC and PPC cement, sand and aggregates delivered to site. Established 1998. GSTIN 27CCCCC2222C1Z7."
+  - id: sample-sahyadri-cement
+    name: "Sample — Sahyadri Cement Depot"
+    city: Pune
+    website: https://sahyadri-cement.example
+    email: depot@sahyadri-cement.example
+    categories: [cement]
+    gstin: 27DDDDD3333D1Z8
+    established: 2010
+    evidence: "Sample — Sahyadri Cement Depot, Pune. Authorised dealer for OPC 53 and PPC cement, 50 kg bags. GSTIN 27DDDDD3333D1Z8."
+  - id: sample-metro-aggregates
+    name: "Sample — Metro Aggregates"
+    city: Nashik
+    website: https://metro-aggregates.example
+    email: dispatch@metro-aggregates.example
+    categories: [aggregates, sand]
+    gstin: 27EEEEE4444E1Z9
+    established: 2012
+    evidence: "Sample — Metro Aggregates, Nashik. River sand, 10 mm and 20 mm metal, delivered by tipper. GSTIN 27EEEEE4444E1Z9."

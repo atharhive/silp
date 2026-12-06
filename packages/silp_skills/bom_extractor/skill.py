@@ -14,6 +14,7 @@ from silp_adapters.documents import ParsedDocument, Row, Section, parse_document
 from silp_core.llm import CallContext, StructuredLLM
 from silp_core.procurement.units import UnitError, canonical
 from silp_core.skills import SkillContext
+from silp_core.skills.ports import ArtifactPort
 from silp_core.trust.grounding import name_in_sources, number_in_sources
 from silp_prompts import render
 from silp_schemas import Handoff, SilpEnvelope, Usage
@@ -28,7 +29,6 @@ from silp_skills.bom_extractor.parsing import (
 )
 from silp_skills.builder import EnvelopeBuilder, add_usage, breakdown
 from silp_skills.config import SkillsConfig
-from silp_skills.ports import ArtifactPort
 from silp_skills.shapes import BomItem
 
 CEMENT_BAG_KG = 50.0  # standard Indian cement bag
