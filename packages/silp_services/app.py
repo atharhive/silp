@@ -202,21 +202,48 @@ class SilpApp:
         return job
 
     async def list_jobs(
-        self, who: Principal, project_id: str, limit: int = 20
+        self, who: Principal, project_id: str | None = None, limit: int = 20
     ) -> list[dict[str, Any]]:
-        """A project's jobs, newest first (summary only)."""
-        await self._require_project(who, project_id, "view_project")
+        """Jobs, newest first (summary only): one project's, or every project the caller sees."""
+        if project_id is not None:
+            await self._require_project(who, project_id, "view_project")
+            project_ids = [project_id]
+        else:
+            project_ids = [p["id"] for p in await self.list_projects(who)]
         async with self.sessions() as session:
             rows = (
                 await session.scalars(
                     select(Job)
-                    .where(Job.project_id == project_id)
+                    .where(Job.project_id.in_(project_ids))
                     .order_by(Job.created_at.desc(), Job.id.desc())
                     .limit(min(max(limit, 1), 100))
                 )
             ).all()
+            counts = (
+                await session.execute(
+                    select(Task.job_id, Task.status, func.count())
+                    .where(Task.job_id.in_([j.id for j in rows]))
+                    .group_by(Task.job_id, Task.status)
+                )
+            ).all()
+        done: dict[str, int] = {}
+        total: dict[str, int] = {}
+        for job_id, status, n in counts:
+            total[job_id] = total.get(job_id, 0) + n
+            if status == "done":
+                done[job_id] = n
         return [
-            {"id": j.id, "status": j.status, "text": j.text, "channel": j.channel} for j in rows
+            {
+                "id": j.id,
+                "project_id": j.project_id,
+                "status": j.status,
+                "text": j.text,
+                "channel": j.channel,
+                "created_at": j.created_at.isoformat(),
+                "tasks_done": done.get(j.id, 0),
+                "tasks_total": total.get(j.id, 0),
+            }
+            for j in rows
         ]
 
     async def get_job(self, who: Principal, job_id: str) -> dict[str, Any]:

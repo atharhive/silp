@@ -14,6 +14,7 @@ from silp_core.skills import Skill
 from silp_services.admin import AdminService
 from silp_services.app import SilpApp
 from silp_services.auth import Authenticator, Principal
+from silp_services.console import ConsoleService
 from silp_services.ratelimit import RateLimiter
 from support_llm import FakeStructuredLLM
 from support_rig import POLICY, Rig
@@ -59,6 +60,10 @@ class AppRig:
     async def secret_for(self, role: Role) -> tuple[str, str]:
         key_id, secret = await self.auth.create_api_key(role, role)
         return key_id, secret
+
+    @property
+    def console(self) -> ConsoleService:
+        return ConsoleService(self.app)
 
     @property
     def admin(self) -> AdminService:
