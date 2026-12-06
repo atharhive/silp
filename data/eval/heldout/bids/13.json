@@ -1,0 +1,95 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "Paint primer",
+   "unit": "ltr",
+   "quantity": 20
+  },
+  {
+   "line_id": "L2",
+   "description": "Waterproofing",
+   "unit": "ltr",
+   "quantity": 82
+  },
+  {
+   "line_id": "L3",
+   "description": "CPVC pipe",
+   "unit": "m",
+   "quantity": 351
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Tara Suppliers",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 1060.45,
+     "unit": "ltr",
+     "gst_pct": 28,
+     "freight": 1267,
+     "lead_time_days": 6
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 452.35,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 1135,
+     "lead_time_days": 13
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 437.78,
+     "unit": "m",
+     "gst_pct": 12,
+     "freight": 1068,
+     "lead_time_days": 16
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Sagar Steels",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 668.0,
+     "unit": "ltr",
+     "gst_pct": 28,
+     "freight": 537,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 332.0,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 363,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 296.8,
+     "unit": "m",
+     "gst_pct": 12,
+     "freight": 385,
+     "lead_time_days": 1
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 246486.98,
+   "v2": 167188.14
+  },
+  "gaps": {
+   "v1": [],
+   "v2": []
+  },
+  "top1": "v2"
+ }
+}

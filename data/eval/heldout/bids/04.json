@@ -1,0 +1,159 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "M-sand",
+   "unit": "cum",
+   "quantity": 43
+  },
+  {
+   "line_id": "L2",
+   "description": "PPC cement",
+   "unit": "Bags",
+   "quantity": 955
+  },
+  {
+   "line_id": "L3",
+   "description": "Waterproofing",
+   "unit": "ltr",
+   "quantity": 190
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Orion Materials",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 367.01,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 725,
+     "lead_time_days": 5
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 281.6,
+     "unit": "Bags",
+     "gst_pct": 28,
+     "freight": 675,
+     "lead_time_days": 13
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 875.03,
+     "unit": "ltr",
+     "gst_pct": 5,
+     "freight": 1485,
+     "lead_time_days": 14
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Sagar Steels",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 373.87,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 401,
+     "lead_time_days": 8
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 272.8,
+     "unit": "Bags",
+     "gst_pct": 28,
+     "freight": 740,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 875.03,
+     "unit": "ltr",
+     "gst_pct": 5,
+     "freight": 998,
+     "lead_time_days": 18
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Pioneer Depot",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 373.87,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 847,
+     "lead_time_days": 14
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 244.2,
+     "unit": "Bags",
+     "gst_pct": 28,
+     "freight": 448,
+     "lead_time_days": 15
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 819.91,
+     "unit": "ltr",
+     "gst_pct": 5,
+     "freight": 1342,
+     "lead_time_days": 7
+    }
+   ]
+  },
+  {
+   "vendor_id": "v4",
+   "vendor_name": "Tara Suppliers",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 274.4,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 1233,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 176.0,
+     "unit": "Bags",
+     "gst_pct": 28,
+     "freight": 534,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 551.2,
+     "unit": "ltr",
+     "gst_pct": 5,
+     "freight": 143,
+     "lead_time_days": 2
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 541881.56,
+   "v2": 530756.01,
+   "v3": 485296.93,
+   "v4": 342119.78
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": [],
+   "v4": []
+  },
+  "top1": "v4"
+ }
+}

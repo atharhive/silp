@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "description": "Waterproofing",
+   "quantity": 377,
+   "unit": "ltr"
+  },
+  {
+   "description": "Paint primer",
+   "quantity": 153,
+   "unit": "ltr"
+  },
+  {
+   "description": "PPC cement",
+   "quantity": 598,
+   "unit": "Bags"
+  },
+  {
+   "description": "Door frames",
+   "quantity": 53,
+   "unit": "nos"
+  },
+  {
+   "description": "M-sand",
+   "quantity": 36,
+   "unit": "cum"
+  },
+  {
+   "description": "CPVC pipe",
+   "quantity": 378,
+   "unit": "m"
+  },
+  {
+   "description": "Fly ash bricks",
+   "quantity": 7856,
+   "unit": "nos"
+  }
+ ]
+}

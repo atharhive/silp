@@ -1,0 +1,29 @@
+{
+ "items": [
+  {
+   "description": "M-sand",
+   "quantity": 80,
+   "unit": "cum"
+  },
+  {
+   "description": "Waterproofing",
+   "quantity": 51,
+   "unit": "ltr"
+  },
+  {
+   "description": "Paint primer",
+   "quantity": 23,
+   "unit": "ltr"
+  },
+  {
+   "description": "Fly ash bricks",
+   "quantity": 10715,
+   "unit": "nos"
+  },
+  {
+   "description": "PPC cement",
+   "quantity": 658,
+   "unit": "Bags"
+  }
+ ]
+}

@@ -64,3 +64,10 @@ web-lint:
 # First time: cd apps/web && pnpm exec playwright install chromium
 web-e2e: web-build
 	cd apps/web && pnpm e2e
+
+# Eval: deterministic skill paths, no model needed. `make eval SPLIT=dev` for the tuning set.
+SPLIT ?= heldout
+eval:
+	PYTHONPATH=packages:apps:examples:. uv run python -m evals.run --split $(SPLIT)
+
+.PHONY: eval

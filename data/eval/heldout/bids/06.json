@@ -1,0 +1,88 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "Paint primer",
+   "unit": "ltr",
+   "quantity": 151
+  },
+  {
+   "line_id": "L2",
+   "description": "CPVC pipe",
+   "unit": "m",
+   "quantity": 126
+  },
+  {
+   "line_id": "L3",
+   "description": "Door frames",
+   "unit": "nos",
+   "quantity": 18
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Pioneer Depot",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 453.96,
+     "unit": "ltr",
+     "gst_pct": 12,
+     "freight": 1107,
+     "lead_time_days": 5
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 899.03,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 1385,
+     "lead_time_days": 7
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 76.26,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 1425,
+     "lead_time_days": 10
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Sagar Steels",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 504.4,
+     "unit": "ltr",
+     "gst_pct": 12,
+     "freight": 548,
+     "lead_time_days": 9
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 75.64,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 938,
+     "lead_time_days": 14
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 227306.04
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [
+    "L2"
+   ]
+  },
+  "top1": null
+ }
+}

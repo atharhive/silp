@@ -1,0 +1,19 @@
+{
+ "items": [
+  {
+   "description": "Paint primer",
+   "quantity": 278,
+   "unit": "ltr"
+  },
+  {
+   "description": "Door frames",
+   "quantity": 49,
+   "unit": "nos"
+  },
+  {
+   "description": "CPVC pipe",
+   "quantity": 588,
+   "unit": "m"
+  }
+ ]
+}

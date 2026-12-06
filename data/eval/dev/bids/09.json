@@ -1,0 +1,169 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "Red bricks",
+   "unit": "nos",
+   "quantity": 6710
+  },
+  {
+   "line_id": "L2",
+   "description": "20mm aggregate",
+   "unit": "cum",
+   "quantity": 65
+  },
+  {
+   "line_id": "L3",
+   "description": "OPC 53 grade cement",
+   "unit": "Bags",
+   "quantity": 418
+  },
+  {
+   "line_id": "L4",
+   "description": "Plywood",
+   "unit": "nos",
+   "quantity": 28
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Delta Build",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 820.6,
+     "unit": "nos",
+     "gst_pct": 12,
+     "freight": 402,
+     "lead_time_days": 19
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 766.08,
+     "unit": "cum",
+     "gst_pct": 12,
+     "freight": 721,
+     "lead_time_days": 16
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 984.25,
+     "unit": "Bags",
+     "gst_pct": 12,
+     "freight": 413,
+     "lead_time_days": 8
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 90.09,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 225,
+     "lead_time_days": 19
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Alpha Traders",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 798.22,
+     "unit": "nos",
+     "gst_pct": 12,
+     "freight": 755,
+     "lead_time_days": 18
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 999.75,
+     "unit": "Bags",
+     "gst_pct": 12,
+     "freight": 94,
+     "lead_time_days": 8
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Gamma Metals",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 820.6,
+     "unit": "nos",
+     "gst_pct": 12,
+     "freight": 451,
+     "lead_time_days": 17
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 844.75,
+     "unit": "Bags",
+     "gst_pct": 12,
+     "freight": 851,
+     "lead_time_days": 16
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 93.94,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 602,
+     "lead_time_days": 18
+    }
+   ]
+  },
+  {
+   "vendor_id": "v4",
+   "vendor_name": "Beta Supply",
+   "items": [
+    {
+     "line_id": "L2",
+     "unit_price": 833.28,
+     "unit": "cum",
+     "gst_pct": 12,
+     "freight": 1360,
+     "lead_time_days": 3
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 868.0,
+     "unit": "Bags",
+     "gst_pct": 12,
+     "freight": 275,
+     "lead_time_days": 5
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 95.48,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 999,
+     "lead_time_days": 12
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 6688520.05
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [
+    "L2",
+    "L4"
+   ],
+   "v3": [
+    "L2"
+   ],
+   "v4": [
+    "L1"
+   ]
+  },
+  "top1": null
+ }
+}

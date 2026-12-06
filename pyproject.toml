@@ -54,6 +54,8 @@ select = ["E", "F", "I", "B", "UP", "S", "SIM", "RUF", "ASYNC"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
+"evals/**" = ["E501", "S603", "S607"]  # report tables and git call
+"scripts/**" = ["E501", "S311"]  # data tables; seeded test data is not secret
 "packages/silp_forge/reference.py" = ["E501"]  # holds a skill as source text
 "packages/silp_forge/sandbox.py" = ["ASYNC240"]  # path.resolve() is metadata only
 
@@ -72,7 +74,7 @@ ignore_missing_imports = true
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-pythonpath = ["packages", "apps", "examples", "tests"]
+pythonpath = ["packages", "apps", "examples", "tests", "."]
 markers = ["live: calls real models or networks; excluded from default CI"]
 addopts = "-m 'not live'"
 

@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "description": "Binding wire",
+   "quantity": 768,
+   "unit": "kg"
+  },
+  {
+   "description": "OPC 53 grade cement",
+   "quantity": 178,
+   "unit": "Bags"
+  },
+  {
+   "description": "20mm aggregate",
+   "quantity": 47,
+   "unit": "cum"
+  },
+  {
+   "description": "TMT bars",
+   "quantity": 28,
+   "unit": "MT"
+  },
+  {
+   "description": "Plywood",
+   "quantity": 48,
+   "unit": "nos"
+  },
+  {
+   "description": "River sand",
+   "quantity": 24,
+   "unit": "cum"
+  },
+  {
+   "description": "Red bricks",
+   "quantity": 8947,
+   "unit": "nos"
+  }
+ ]
+}

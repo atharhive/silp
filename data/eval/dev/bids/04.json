@@ -1,0 +1,117 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "OPC 53 grade cement",
+   "unit": "Bags",
+   "quantity": 418
+  },
+  {
+   "line_id": "L2",
+   "description": "PVC conduit",
+   "unit": "m",
+   "quantity": 332
+  },
+  {
+   "line_id": "L3",
+   "description": "TMT bars",
+   "unit": "MT",
+   "quantity": 52
+  },
+  {
+   "line_id": "L4",
+   "description": "Red bricks",
+   "unit": "nos",
+   "quantity": 7281
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Alpha Traders",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 713.38,
+     "unit": "Bags",
+     "gst_pct": 5,
+     "freight": 168,
+     "lead_time_days": 11
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 452.62,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 427,
+     "lead_time_days": 19
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 496.16,
+     "unit": "MT",
+     "gst_pct": 12,
+     "freight": 581,
+     "lead_time_days": 14
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 108.75,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 504,
+     "lead_time_days": 10
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Beta Supply",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 538.4,
+     "unit": "Bags",
+     "gst_pct": 5,
+     "freight": 1,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 296.8,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 653,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 354.4,
+     "unit": "MT",
+     "gst_pct": 12,
+     "freight": 1350,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 69.6,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 108,
+     "lead_time_days": 1
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 1352396.44,
+   "v2": 907425.86
+  },
+  "gaps": {
+   "v1": [],
+   "v2": []
+  },
+  "top1": "v2"
+ }
+}

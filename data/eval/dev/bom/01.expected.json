@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "description": "OPC 53 grade cement",
+   "quantity": 123,
+   "unit": "Bags"
+  },
+  {
+   "description": "PVC conduit",
+   "quantity": 565,
+   "unit": "m"
+  },
+  {
+   "description": "River sand",
+   "quantity": 101,
+   "unit": "cum"
+  },
+  {
+   "description": "Red bricks",
+   "quantity": 7706,
+   "unit": "nos"
+  },
+  {
+   "description": "20mm aggregate",
+   "quantity": 139,
+   "unit": "cum"
+  },
+  {
+   "description": "Plywood",
+   "quantity": 147,
+   "unit": "nos"
+  },
+  {
+   "description": "TMT bars",
+   "quantity": 40,
+   "unit": "MT"
+  }
+ ]
+}

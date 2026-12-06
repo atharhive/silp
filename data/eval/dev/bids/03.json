@@ -1,0 +1,117 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "Plywood",
+   "unit": "nos",
+   "quantity": 50
+  },
+  {
+   "line_id": "L2",
+   "description": "Binding wire",
+   "unit": "kg",
+   "quantity": 626
+  },
+  {
+   "line_id": "L3",
+   "description": "20mm aggregate",
+   "unit": "cum",
+   "quantity": 59
+  },
+  {
+   "line_id": "L4",
+   "description": "PVC conduit",
+   "unit": "m",
+   "quantity": 534
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Delta Build",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 184.8,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 277,
+     "lead_time_days": 8
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 743.54,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 325,
+     "lead_time_days": 9
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 159.85,
+     "unit": "cum",
+     "gst_pct": 5,
+     "freight": 1375,
+     "lead_time_days": 4
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 126.44,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 199,
+     "lead_time_days": 13
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Beta Supply",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 183.15,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 995,
+     "lead_time_days": 17
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 750.12,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 1041,
+     "lead_time_days": 10
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 145.95,
+     "unit": "cum",
+     "gst_pct": 5,
+     "freight": 337,
+     "lead_time_days": 18
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 127.6,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 1305,
+     "lead_time_days": 14
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 591383.12,
+   "v2": 596982.64
+  },
+  "gaps": {
+   "v1": [],
+   "v2": []
+  },
+  "top1": null
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "PVC conduit",
+   "unit": "m",
+   "quantity": 828
+  },
+  {
+   "line_id": "L2",
+   "description": "Red bricks",
+   "unit": "nos",
+   "quantity": 5972
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Delta Build",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 360.0,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 264,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 180.8,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 1,
+     "lead_time_days": 1
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Beta Supply",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 576.0,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 20,
+     "lead_time_days": 11
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 282.5,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 562,
+     "lead_time_days": 10
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Alpha Traders",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 490.5,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 683,
+     "lead_time_days": 8
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 257.64,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 218,
+     "lead_time_days": 15
+    }
+   ]
+  },
+  {
+   "vendor_id": "v4",
+   "vendor_name": "Gamma Metals",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 549.0,
+     "unit": "m",
+     "gst_pct": 18,
+     "freight": 22,
+     "lead_time_days": 11
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 275.72,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 1434,
+     "lead_time_days": 11
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 1485723.88,
+   "v2": 2334801.54,
+   "v3": 2095696.5,
+   "v4": 2266780.79
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": [],
+   "v4": []
+  },
+  "top1": "v1"
+ }
+}

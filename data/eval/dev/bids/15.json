@@ -1,0 +1,88 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "PVC conduit",
+   "unit": "m",
+   "quantity": 216
+  },
+  {
+   "line_id": "L2",
+   "description": "TMT bars",
+   "unit": "MT",
+   "quantity": 42
+  },
+  {
+   "line_id": "L3",
+   "description": "Plywood",
+   "unit": "nos",
+   "quantity": 183
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Delta Build",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 847.98,
+     "unit": "m",
+     "gst_pct": 12,
+     "freight": 740,
+     "lead_time_days": 13
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 277.2,
+     "unit": "MT",
+     "gst_pct": 5,
+     "freight": 1485,
+     "lead_time_days": 6
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 952.5,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 904,
+     "lead_time_days": 14
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Gamma Metals",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 827.79,
+     "unit": "m",
+     "gst_pct": 12,
+     "freight": 164,
+     "lead_time_days": 11
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 316.8,
+     "unit": "MT",
+     "gst_pct": 5,
+     "freight": 1219,
+     "lead_time_days": 10
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 403519.72
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [
+    "L3"
+   ]
+  },
+  "top1": null
+ }
+}

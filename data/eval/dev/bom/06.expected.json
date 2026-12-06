@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "description": "Red bricks",
+   "quantity": 3857,
+   "unit": "nos"
+  },
+  {
+   "description": "20mm aggregate",
+   "quantity": 79,
+   "unit": "cum"
+  },
+  {
+   "description": "Plywood",
+   "quantity": 49,
+   "unit": "nos"
+  },
+  {
+   "description": "PVC conduit",
+   "quantity": 527,
+   "unit": "m"
+  },
+  {
+   "description": "TMT bars",
+   "quantity": 36,
+   "unit": "MT"
+  },
+  {
+   "description": "Binding wire",
+   "quantity": 333,
+   "unit": "kg"
+  },
+  {
+   "description": "OPC 53 grade cement",
+   "quantity": 631,
+   "unit": "Bags"
+  }
+ ]
+}

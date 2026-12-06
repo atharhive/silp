@@ -1,0 +1,39 @@
+{
+ "items": [
+  {
+   "description": "Door frames",
+   "quantity": 28,
+   "unit": "nos"
+  },
+  {
+   "description": "Paint primer",
+   "quantity": 97,
+   "unit": "ltr"
+  },
+  {
+   "description": "Waterproofing",
+   "quantity": 79,
+   "unit": "ltr"
+  },
+  {
+   "description": "Steel plates",
+   "quantity": 1790,
+   "unit": "kg"
+  },
+  {
+   "description": "CPVC pipe",
+   "quantity": 295,
+   "unit": "m"
+  },
+  {
+   "description": "PPC cement",
+   "quantity": 429,
+   "unit": "Bags"
+  },
+  {
+   "description": "M-sand",
+   "quantity": 70,
+   "unit": "cum"
+  }
+ ]
+}

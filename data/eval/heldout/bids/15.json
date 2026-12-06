@@ -1,0 +1,90 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "Door frames",
+   "unit": "nos",
+   "quantity": 45
+  },
+  {
+   "line_id": "L2",
+   "description": "Waterproofing",
+   "unit": "ltr",
+   "quantity": 320
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Orion Materials",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 339.88,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 1297,
+     "lead_time_days": 20
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 245.7,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 939,
+     "lead_time_days": 13
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Sagar Steels",
+   "items": [
+    {
+     "line_id": "L2",
+     "unit_price": 247.65,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 689,
+     "lead_time_days": 12
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Pioneer Depot",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 334.02,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 1416,
+     "lead_time_days": 3
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 247.65,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 846,
+     "lead_time_days": 4
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 114589.41,
+   "v3": 115014.19
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [
+    "L1"
+   ],
+   "v3": []
+  },
+  "top1": null
+ }
+}

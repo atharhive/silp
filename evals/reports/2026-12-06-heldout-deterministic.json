@@ -1,0 +1,55 @@
+{
+ "commit": "79e5c5f",
+ "split": "heldout",
+ "bom": {
+  "cases": 15,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "quantity_exact": 1.0,
+  "unit_match": 1.0
+ },
+ "bids": {
+  "cases": 15,
+  "landed_cost_mape": 3.28381636736803e-09,
+  "gap_recall": 1.0,
+  "false_gaps": 0,
+  "top1_accuracy": 1.0,
+  "top1_cases": 10
+ },
+ "leadtime": {
+  "cases": 15,
+  "risk_level_accuracy": 1.0,
+  "rows": 91
+ },
+ "trust": {
+  "claims": 194,
+  "claims_cited": 1.0,
+  "ece": 0.005555555555555536,
+  "mean_confidence": 0.9944444444444445,
+  "case_accuracy": 1.0,
+  "cases": 45
+ },
+ "latency_ms": {
+  "bom_extractor": {
+   "p50": 0.6018319982104003,
+   "p95": 1.2266909980098717,
+   "n": 15
+  },
+  "bid_leveler": {
+   "p50": 4.049627998028882,
+   "p95": 5.467656999826431,
+   "n": 15
+  },
+  "leadtime_risk": {
+   "p50": 0.08077100210357457,
+   "p95": 0.15010500646894798,
+   "n": 15
+  }
+ },
+ "cost": {
+  "model_calls": 0,
+  "inr": 0.0,
+  "usd": 0.0
+ }
+}

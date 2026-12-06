@@ -1,0 +1,97 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "Steel plates",
+   "unit": "kg",
+   "quantity": 668
+  },
+  {
+   "line_id": "L2",
+   "description": "Waterproofing",
+   "unit": "ltr",
+   "quantity": 153
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Pioneer Depot",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 572.0,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 1396,
+     "lead_time_days": 15
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 151.13,
+     "unit": "ltr",
+     "gst_pct": 12,
+     "freight": 237,
+     "lead_time_days": 12
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Sagar Steels",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 528.0,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 1451,
+     "lead_time_days": 7
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 153.67,
+     "unit": "ltr",
+     "gst_pct": 12,
+     "freight": 200,
+     "lead_time_days": 14
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Orion Materials",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 484.0,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 358,
+     "lead_time_days": 7
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 148.59,
+     "unit": "ltr",
+     "gst_pct": 12,
+     "freight": 1277,
+     "lead_time_days": 8
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 428731.44,
+   "v2": 398323.09,
+   "v3": 366574.98
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": []
+  },
+  "top1": null
+ }
+}

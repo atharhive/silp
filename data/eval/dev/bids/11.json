@@ -1,0 +1,121 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "OPC 53 grade cement",
+   "unit": "Bags",
+   "quantity": 443
+  },
+  {
+   "line_id": "L2",
+   "description": "River sand",
+   "unit": "cum",
+   "quantity": 114
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Delta Build",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 65.79,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 850,
+     "lead_time_days": 3
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 367.71,
+     "unit": "cum",
+     "gst_pct": 12,
+     "freight": 1458,
+     "lead_time_days": 15
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Alpha Traders",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 40.8,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 1006,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 247.2,
+     "unit": "cum",
+     "gst_pct": 12,
+     "freight": 1105,
+     "lead_time_days": 1
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Gamma Metals",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 59.16,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 200,
+     "lead_time_days": 7
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 386.25,
+     "unit": "cum",
+     "gst_pct": 12,
+     "freight": 582,
+     "lead_time_days": 8
+    }
+   ]
+  },
+  {
+   "vendor_id": "v4",
+   "vendor_name": "Beta Supply",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 61.71,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 453,
+     "lead_time_days": 7
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 355.35,
+     "unit": "cum",
+     "gst_pct": 12,
+     "freight": 466,
+     "lead_time_days": 9
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 83648.28,
+   "v2": 55001.29,
+   "v3": 81023.7,
+   "v4": 78548.37
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": [],
+   "v4": []
+  },
+  "top1": "v2"
+ }
+}

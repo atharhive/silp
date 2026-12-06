@@ -1,0 +1,127 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "PVC conduit",
+   "unit": "m",
+   "quantity": 828
+  },
+  {
+   "line_id": "L2",
+   "description": "Red bricks",
+   "unit": "nos",
+   "quantity": 6625
+  },
+  {
+   "line_id": "L3",
+   "description": "20mm aggregate",
+   "unit": "cum",
+   "quantity": 99
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Beta Supply",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 607.2,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 984,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 259.2,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 1498,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 150.4,
+     "unit": "cum",
+     "gst_pct": 5,
+     "freight": 379,
+     "lead_time_days": 2
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Alpha Traders",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 918.39,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 1052,
+     "lead_time_days": 19
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 417.96,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 1113,
+     "lead_time_days": 9
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 214.32,
+     "unit": "cum",
+     "gst_pct": 5,
+     "freight": 1457,
+     "lead_time_days": 19
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Gamma Metals",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 956.34,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 148,
+     "lead_time_days": 9
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 388.8,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 139,
+     "lead_time_days": 20
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 242.52,
+     "unit": "cum",
+     "gst_pct": 5,
+     "freight": 184,
+     "lead_time_days": 6
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 2688325.93,
+   "v2": 4266649.32,
+   "v3": 4078692.34
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": []
+  },
+  "top1": "v1"
+ }
+}

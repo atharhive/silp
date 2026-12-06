@@ -1,0 +1,197 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "CPVC pipe",
+   "unit": "m",
+   "quantity": 311
+  },
+  {
+   "line_id": "L2",
+   "description": "Door frames",
+   "unit": "nos",
+   "quantity": 17
+  },
+  {
+   "line_id": "L3",
+   "description": "Steel plates",
+   "unit": "kg",
+   "quantity": 2483
+  },
+  {
+   "line_id": "L4",
+   "description": "PPC cement",
+   "unit": "Bags",
+   "quantity": 500
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Pioneer Depot",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 518.4,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 1046,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 624.0,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 1236,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 221.6,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 1412,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 222.4,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 1409,
+     "lead_time_days": 2
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Orion Materials",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 842.4,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 733,
+     "lead_time_days": 19
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 936.0,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 848,
+     "lead_time_days": 3
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 349.02,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 596,
+     "lead_time_days": 13
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 322.48,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 687,
+     "lead_time_days": 3
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Tara Suppliers",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 784.08,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 1373,
+     "lead_time_days": 6
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 819.0,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 1374,
+     "lead_time_days": 11
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 335.17,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 539,
+     "lead_time_days": 8
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 311.36,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 1169,
+     "lead_time_days": 11
+    }
+   ]
+  },
+  {
+   "vendor_id": "v4",
+   "vendor_name": "Sagar Steels",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 693.36,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 1478,
+     "lead_time_days": 16
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 959.4,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 84,
+     "lead_time_days": 16
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 301.93,
+     "unit": "kg",
+     "gst_pct": 5,
+     "freight": 926,
+     "lead_time_days": 9
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 355.84,
+     "unit": "Bags",
+     "gst_pct": 18,
+     "freight": 1330,
+     "lead_time_days": 12
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 931566.51,
+   "v2": 1455124.89,
+   "v3": 1388741.58,
+   "v4": 1294078.44
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": [],
+   "v4": []
+  },
+  "top1": "v1"
+ }
+}

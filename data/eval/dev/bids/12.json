@@ -1,0 +1,139 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "Binding wire",
+   "unit": "kg",
+   "quantity": 308
+  },
+  {
+   "line_id": "L2",
+   "description": "Plywood",
+   "unit": "nos",
+   "quantity": 102
+  },
+  {
+   "line_id": "L3",
+   "description": "Red bricks",
+   "unit": "nos",
+   "quantity": 6635
+  },
+  {
+   "line_id": "L4",
+   "description": "TMT bars",
+   "unit": "MT",
+   "quantity": 36
+  },
+  {
+   "line_id": "L5",
+   "description": "20mm aggregate",
+   "unit": "cum",
+   "quantity": 88
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Delta Build",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 797.15,
+     "unit": "kg",
+     "gst_pct": 18,
+     "freight": 888,
+     "lead_time_days": 3
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 153.9,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 800,
+     "lead_time_days": 17
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 856.75,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 939,
+     "lead_time_days": 17
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 552.45,
+     "unit": "MT",
+     "gst_pct": 12,
+     "freight": 700,
+     "lead_time_days": 10
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 279.11,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 369,
+     "lead_time_days": 9
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Alpha Traders",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 812.05,
+     "unit": "kg",
+     "gst_pct": 18,
+     "freight": 232,
+     "lead_time_days": 13
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 174.15,
+     "unit": "nos",
+     "gst_pct": 28,
+     "freight": 662,
+     "lead_time_days": 17
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 812.05,
+     "unit": "nos",
+     "gst_pct": 5,
+     "freight": 903,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 508.95,
+     "unit": "MT",
+     "gst_pct": 12,
+     "freight": 1269,
+     "lead_time_days": 20
+    },
+    {
+     "line_id": "L5",
+     "unit_price": 321.1,
+     "unit": "cum",
+     "gst_pct": 28,
+     "freight": 1305,
+     "lead_time_days": 10
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 6335982.18,
+   "v2": 6036278.38
+  },
+  "gaps": {
+   "v1": [],
+   "v2": []
+  },
+  "top1": null
+ }
+}

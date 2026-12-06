@@ -1,0 +1,24 @@
+{
+ "items": [
+  {
+   "description": "Waterproofing",
+   "quantity": 374,
+   "unit": "ltr"
+  },
+  {
+   "description": "Steel plates",
+   "quantity": 310,
+   "unit": "kg"
+  },
+  {
+   "description": "Fly ash bricks",
+   "quantity": 5597,
+   "unit": "nos"
+  },
+  {
+   "description": "Paint primer",
+   "quantity": 198,
+   "unit": "ltr"
+  }
+ ]
+}

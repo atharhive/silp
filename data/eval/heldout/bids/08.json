@@ -1,0 +1,197 @@
+{
+ "lines": [
+  {
+   "line_id": "L1",
+   "description": "Door frames",
+   "unit": "nos",
+   "quantity": 33
+  },
+  {
+   "line_id": "L2",
+   "description": "CPVC pipe",
+   "unit": "m",
+   "quantity": 658
+  },
+  {
+   "line_id": "L3",
+   "description": "Paint primer",
+   "unit": "ltr",
+   "quantity": 217
+  },
+  {
+   "line_id": "L4",
+   "description": "Waterproofing",
+   "unit": "ltr",
+   "quantity": 291
+  }
+ ],
+ "quotes": [
+  {
+   "vendor_id": "v1",
+   "vendor_name": "Orion Materials",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 702.65,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 1183,
+     "lead_time_days": 19
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 501.9,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 734,
+     "lead_time_days": 13
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 140.8,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 812,
+     "lead_time_days": 3
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 625.4,
+     "unit": "ltr",
+     "gst_pct": 12,
+     "freight": 948,
+     "lead_time_days": 3
+    }
+   ]
+  },
+  {
+   "vendor_id": "v2",
+   "vendor_name": "Pioneer Depot",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 757.64,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 1076,
+     "lead_time_days": 17
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 592.72,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 804,
+     "lead_time_days": 6
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 128.7,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 297,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 666.7,
+     "unit": "ltr",
+     "gst_pct": 12,
+     "freight": 1351,
+     "lead_time_days": 4
+    }
+   ]
+  },
+  {
+   "vendor_id": "v3",
+   "vendor_name": "Sagar Steels",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 488.8,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 475,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 382.4,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 870,
+     "lead_time_days": 2
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 88.0,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 1352,
+     "lead_time_days": 1
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 472.0,
+     "unit": "ltr",
+     "gst_pct": 12,
+     "freight": 1461,
+     "lead_time_days": 2
+    }
+   ]
+  },
+  {
+   "vendor_id": "v4",
+   "vendor_name": "Tara Suppliers",
+   "items": [
+    {
+     "line_id": "L1",
+     "unit_price": 672.1,
+     "unit": "nos",
+     "gst_pct": 18,
+     "freight": 655,
+     "lead_time_days": 7
+    },
+    {
+     "line_id": "L2",
+     "unit_price": 530.58,
+     "unit": "m",
+     "gst_pct": 28,
+     "freight": 1366,
+     "lead_time_days": 7
+    },
+    {
+     "line_id": "L3",
+     "unit_price": 132.0,
+     "unit": "ltr",
+     "gst_pct": 18,
+     "freight": 908,
+     "lead_time_days": 12
+    },
+    {
+     "line_id": "L4",
+     "unit_price": 702.1,
+     "unit": "ltr",
+     "gst_pct": 12,
+     "freight": 458,
+     "lead_time_days": 20
+    }
+   ]
+  }
+ ],
+ "expected": {
+  "totals": {
+   "v1": 693642.06,
+   "v2": 782488.78,
+   "v3": 521631.97,
+   "v4": 739062.63
+  },
+  "gaps": {
+   "v1": [],
+   "v2": [],
+   "v3": [],
+   "v4": []
+  },
+  "top1": "v3"
+ }
+}
