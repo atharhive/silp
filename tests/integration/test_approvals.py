@@ -190,3 +190,21 @@ async def test_reversible_skills_never_ask(
     await rig.drain()
     assert await approvals(sessions) == []
     assert JOB  # job id constant is used by helpers
+
+
+async def test_someone_who_may_not_decide_is_refused_whatever_the_approval_state(
+    sessions: async_sessionmaker[AsyncSession], tmp_path: Path
+) -> None:
+    """Authority is checked before state, so a refused caller learns nothing about the queue."""
+    rig = Rig(sessions, tmp_path, [GatedSkill("gated", "issue_po")])
+    await create_job(rig.store, gated_task({"amount_inr": 38 * LAKH, "first_time_vendor": True}))
+    await rig.executor.tick()
+    pm_step, fin_step = await approvals(sessions)
+    svc = service_for(rig)
+    with pytest.raises(PolicyDenied):  # out of order for a finance user, but forbidden for service
+        await svc.decide(fin_step.id, SERVICE, approve=True, channel="mcp")
+    await svc.decide(pm_step.id, PM, approve=True, channel="web")
+    with pytest.raises(PolicyDenied):  # already decided, still forbidden for service
+        await svc.decide(pm_step.id, SERVICE, approve=True, channel="mcp")
+    with pytest.raises(ApprovalError, match="already approved"):  # an allowed caller is told why
+        await svc.decide(pm_step.id, PM, approve=True, channel="web")

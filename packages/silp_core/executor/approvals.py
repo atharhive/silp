@@ -59,11 +59,6 @@ class ApprovalService:
                     .order_by(Approval.step_index)
                 )
             ).all()
-        if approval.status != "pending":
-            raise ApprovalError(f"approval {approval_id} is already {approval.status}")
-        if any(s.step_index < approval.step_index and s.status == "pending" for s in siblings):
-            raise ApprovalError("an earlier approval step is still pending")
-
         # Check the approver against the amount this approval was requested for (recorded when
         # the executor derived it from verified data), never against planner-written task input.
         context = {"amount_inr": approval.amount_inr}
@@ -84,6 +79,12 @@ class ApprovalService:
                 )
             )
             raise PolicyDenied(verdict.reason)
+
+        # Authority first: a caller who may not decide learns nothing about the queue's state.
+        if approval.status != "pending":
+            raise ApprovalError(f"approval {approval_id} is already {approval.status}")
+        if any(s.step_index < approval.step_index and s.status == "pending" for s in siblings):
+            raise ApprovalError("an earlier approval step is still pending")
 
         await self._store.append(
             NewEvent(
