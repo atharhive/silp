@@ -18,6 +18,19 @@ uv sync
 make lint type test
 ```
 
+## Run it
+
+```sh
+cp .env.example .env
+make migrate
+make create-admin NAME=Root   # prints an API key once
+make api                      # REST at :8000/api/v1, docs at /docs, MCP at /mcp
+make worker                   # executes jobs (separate terminal)
+```
+
+REST, MCP (for agents such as Amber) and Telegram are described in
+[docs/interfaces.md](docs/interfaces.md) and [docs/amber-integration.md](docs/amber-integration.md).
+
 ## Acknowledgements
 
 - [Hermes Agent](https://hermes-agent.nousresearch.com/) by Nous Research (MIT): inspiration and an optional engine for the Skill Forge.
