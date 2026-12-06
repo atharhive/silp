@@ -6,11 +6,11 @@ from typing import Any
 from silp_core.errors import TrustError
 from silp_schemas import SilpEnvelope
 
-_TOKEN = re.compile(r"\.([A-Za-z_]\w*)|\[(\d+)\]")
+_TOKEN = re.compile(r"\.([A-Za-z_][\w-]*)|\[(\d+)\]|\['([^']+)'\]")
 
 
 def resolve_path(data: Any, path: str) -> tuple[bool, Any]:
-    """Resolve a simple JSONPath ($, .key, [n]) in `data`. Returns (found, value)."""
+    """Resolve a simple JSONPath ($, .key, [n], ['any key']) in `data`. Returns (found, value)."""
     if not path.startswith("$"):
         return False, None
     rest = path[1:]
@@ -20,7 +20,8 @@ def resolve_path(data: Any, path: str) -> tuple[bool, Any]:
         match = _TOKEN.match(rest, pos)
         if match is None:
             return False, None
-        key, index = match.groups()
+        dotted, index, quoted = match.groups()
+        key = dotted if dotted is not None else quoted
         if key is not None:
             if not isinstance(current, dict) or key not in current:
                 return False, None

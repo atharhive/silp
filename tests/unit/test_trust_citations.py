@@ -1,8 +1,8 @@
 """Citation enforcement beyond schema shape: path resolution and evidence quality."""
 
 import pytest
-from envelope_factory import make_citation, make_envelope
 
+from envelope_factory import make_citation, make_envelope
 from silp_core.errors import TrustError
 from silp_core.trust import enforce_citations, find_citation_issues, resolve_path
 from silp_schemas import Claim
@@ -46,3 +46,13 @@ def test_url_citation_needs_url_and_snippet_not_blank() -> None:
     issues = find_citation_issues(make_envelope(claims=[claim], citations=[bad_url, blank]))
     assert any("requires a url" in i for i in issues)
     assert any("empty snippet" in i for i in issues)
+
+
+def test_resolve_path_accepts_hyphenated_ids_and_quoted_keys() -> None:
+    data = {"totals": {"sample-city-supply": 3.5, "a b": {"x.y": 7}}, "rows": [{"v-1": 1}]}
+    assert resolve_path(data, "$.totals.sample-city-supply") == (True, 3.5)
+    assert resolve_path(data, "$.rows[0].v-1") == (True, 1)
+    assert resolve_path(data, "$.totals['a b']['x.y']") == (True, 7)
+    assert resolve_path(data, "$.totals.missing-vendor") == (False, None)
+    assert resolve_path(data, "$.totals['nope']") == (False, None)
+    assert resolve_path(data, "$.totals.-bad") == (False, None)  # a key cannot start with a hyphen
