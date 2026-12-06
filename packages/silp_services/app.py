@@ -91,10 +91,15 @@ class SilpApp:
                     ProjectMember.project_id == project_id, ProjectMember.user_id == who.user_id
                 )
             )
-        # A project the key cannot see looks like one that does not exist.
+        # A project the caller may not see looks like one that does not exist, whether the
+        # reason is a key scoped elsewhere or a site engineer who is not on the project.
         if project is None or not who.can_see_project(project_id):
             raise NotFound(f"project {project_id} not found")
-        self._require(who, action, is_project_member=member is not None)
+        decision = self.policy.check(who.actor, action, {"is_project_member": member is not None})
+        if isinstance(decision, Deny):
+            if action == "view_project":
+                raise NotFound(f"project {project_id} not found")
+            raise PermissionDenied(decision.reason)
         return project
 
     async def _job_for(self, who: Principal, job_id: str, action: str = "view_project") -> Job:
