@@ -1,0 +1,13 @@
+"""Error types shared across Silp core. Callers catch these, never bare Exception."""
+
+
+class SilpError(Exception):
+    """Base class for all Silp-raised errors."""
+
+
+class TrustError(SilpError):
+    """An envelope broke a trust rule (missing citation, unresolvable claim path, ...)."""
+
+    def __init__(self, issues: list[str]) -> None:
+        super().__init__("; ".join(issues))
+        self.issues = issues
