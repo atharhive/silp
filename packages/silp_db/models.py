@@ -240,7 +240,8 @@ class ModelCall(TimestampMixin, Base):
     __tablename__ = "model_calls"
     id: Mapped[str] = _pk()
     trace_id: Mapped[str] = mapped_column(String(26), index=True)
-    task_id: Mapped[str | None] = mapped_column(String(26))
+    job_id: Mapped[str | None] = mapped_column(String(26), index=True)
+    task_id: Mapped[str | None] = mapped_column(String(26), index=True)
     model: Mapped[str] = mapped_column(String(200))
     provider: Mapped[str] = mapped_column(String(64))
     prompt_tokens: Mapped[int] = mapped_column(Integer)
