@@ -1,0 +1,13 @@
+[Unit]
+Description=Silp worker (runs jobs)
+After=network.target
+
+[Service]
+User=silp
+WorkingDirectory=/opt/silp
+EnvironmentFile=/opt/silp/.env
+ExecStart=/opt/silp/.venv/bin/python -m silp_worker
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
