@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from ulid import ULID
 
 from silp_core.clock import Clock
-from silp_core.errors import BudgetExceeded, SilpError
+from silp_core.errors import BudgetExceeded, LLMError, SilpError
 from silp_core.events import EventStore, NewEvent
 from silp_core.llm import CallContext
 from silp_core.planner.models import PlanResult
@@ -20,6 +20,7 @@ from silp_core.planner.planner import (
     ReplanContext,
 )
 from silp_db.models import Job, Project, Task
+from silp_schemas import Handoff
 
 ACTOR = "planner"
 DEFAULT_REVIEW_THRESHOLD = 8  # plans with more tasks than this wait for the requester (FR-03)
@@ -63,6 +64,14 @@ class PlanningService:
         except BudgetExceeded as exc:
             await self._pause_for_budget(job_id, trace, exc)
             raise
+        except LLMError as exc:  # no key, no credit, provider down: ask a person, do not crash
+            result = PlanResult(
+                status="needs_human",
+                handoff=Handoff(
+                    question=f"I could not reach a language model to plan this job: {exc}",
+                    options=["Retry planning", "Cancel the job"],
+                ),
+            )
         await self._log(job_id, trace, "plan_generated", _summary(result))
         for gap in result.gaps:
             await self._log(job_id, trace, "skill_gap_detected", gap.model_dump())
