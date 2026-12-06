@@ -45,7 +45,7 @@ export function Overview() {
       header: "Job",
       render: (j) => (
         <span className="flex min-w-0 items-baseline gap-2">
-          <span className="max-w-[28rem] truncate text-fg">{j.text}</span>
+          <span className="max-w-[10rem] truncate text-fg">{j.text}</span>
           <span className="num text-xs text-fg-3">{shortId(j.id)}</span>
         </span>
       ),
@@ -57,7 +57,7 @@ export function Overview() {
     { key: "status", header: "Status", render: (j) => <StatusPill status={j.status} />, sortValue: (j) => j.status },
     {
       key: "progress",
-      header: "Steps done",
+      header: "Steps",
       align: "right",
       render: (j) => (j.tasks_total ? `${j.tasks_done} / ${j.tasks_total}` : "—"),
       sortValue: (j) => (j.tasks_total ? j.tasks_done / j.tasks_total : 0),
@@ -86,7 +86,7 @@ export function Overview() {
         <Figure label="Alerts" value={String(alerts.length)} />
       </dl>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="min-w-0 space-y-6">
           <Section title="Active jobs">
             <DataTable
@@ -156,7 +156,7 @@ export function Overview() {
             ) : activity.length > 0 ? (
               <ul aria-label="Recent activity">
                 {activity.map((e) => (
-                  <EventRow key={e.seq} event={e} showJob />
+                  <EventRow key={e.seq} event={e} showJob compact />
                 ))}
               </ul>
             ) : (

@@ -71,7 +71,7 @@ export function DataTable<T>({
                   scope="col"
                   style={{ width: c.width }}
                   aria-sort={active ? (sort.dir === 1 ? "ascending" : "descending") : undefined}
-                  className={cn("h-8 px-3 font-normal", c.align === "right" && "text-right")}
+                  className={cn("h-8 px-3 font-normal whitespace-nowrap", c.align === "right" && "text-right")}
                 >
                   {c.sortValue ? (
                     <button
@@ -124,7 +124,7 @@ export function DataTable<T>({
                 <td
                   key={c.key}
                   className={cn(
-                    "px-3 align-middle",
+                    "px-3 align-middle whitespace-nowrap",
                     c.align === "right" && "text-right",
                     (c.mono || c.align === "right") && "num",
                   )}

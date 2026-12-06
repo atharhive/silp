@@ -28,12 +28,25 @@ QUOTES = (
 )
 
 
+WORDS = {
+    "bom_extractor": "Read the bill of quantities",
+    "vendor_discovery": "Find TMT vendors near Pune",
+    "draft_rfq": "Draft the request for quotation",
+    "send_rfq": "Send the RFQ to vendors",
+    "bid_leveler": "Compare the bids",
+    "leadtime_risk": "Check lead times against the site date",
+    "draft_po": "Draft the purchase order",
+    "issue_po": "Issue the purchase order",
+}
+
+
 def _plan(project_id: str, boq: str, quote_docs: list[str]) -> list[dict[str, Any]]:
     ids = [str(ULID()) for _ in range(11)]
 
     def task(n: int, skill: str, deps: list[int], **inp: Any) -> dict[str, Any]:
         return {
             "id": ids[n - 1], "type": "custom_skill", "skill": skill,
+            "description": WORDS[skill] if skill != "parse_quote" else f"Read {inp['vendor_name']}",
             "deps": [ids[d - 1] for d in deps], "input": inp,
         }  # fmt: skip
 

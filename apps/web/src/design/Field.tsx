@@ -29,7 +29,7 @@ export function Field({
         "aria-invalid": error ? true : undefined,
       })}
       {note && (
-        <p id={`${id}-note`} className={cn("text-xs", error ? "text-danger" : "text-fg-3")}>
+        <p id={`${id}-note`} role={error ? "alert" : undefined} className={cn("text-xs", error ? "text-danger" : "text-fg-3")}>
           {note}
         </p>
       )}

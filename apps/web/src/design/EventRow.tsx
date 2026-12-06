@@ -47,9 +47,12 @@ function isEnvelope(value: unknown): value is Envelope {
 export function EventRow({
   event,
   showJob = false,
+  compact = false,
 }: {
   event: SilpEvent;
   showJob?: boolean;
+  /** Drop the type column, for narrow panels where the summary already says it. */
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -58,15 +61,20 @@ export function EventRow({
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="grid w-full grid-cols-[1rem_4.5rem_minmax(0,11rem)_minmax(0,1fr)] items-center gap-x-3 px-3 py-2 text-left hover:bg-surface-2"
+        className={cn(
+          "grid w-full items-center gap-x-3 px-3 py-2 text-left hover:bg-surface-2",
+          compact ? "grid-cols-[1rem_4.5rem_minmax(0,1fr)]" : "grid-cols-[1rem_4.5rem_minmax(0,11rem)_minmax(0,1fr)]",
+        )}
       >
         <Icon as={ChevronRight} className={cn("text-fg-3 transition-transform", open && "rotate-90")} />
         <time dateTime={event.ts} className="num text-xs text-fg-3">
           {formatTime(event.ts)}
         </time>
-        <span className="num truncate text-xs text-fg-2" title={event.type}>
-          {event.type}
-        </span>
+        {!compact && (
+          <span className="num truncate text-xs text-fg-2" title={event.type}>
+            {event.type}
+          </span>
+        )}
         <span className="truncate text-sm text-fg">
           {summarize(event)}
           {showJob && event.job_id && (

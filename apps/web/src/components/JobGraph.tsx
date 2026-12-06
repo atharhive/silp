@@ -68,8 +68,7 @@ export function JobGraph({
         nodes={nodes}
         edges={edges}
         nodeTypes={NODE_TYPES}
-        fitView
-        fitViewOptions={{ padding: 0.15, maxZoom: 1 }}
+        defaultViewport={{ x: 16, y: 24, zoom: 0.8 }}
         minZoom={0.3}
         nodesConnectable={false}
         elementsSelectable

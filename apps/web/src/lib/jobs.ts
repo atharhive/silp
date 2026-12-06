@@ -7,9 +7,9 @@ export interface Placed {
   level: number;
 }
 
-export const NODE_W = 232;
+export const NODE_W = 216;
 export const NODE_H = 72;
-const GAP_X = 72;
+const GAP_X = 40;
 const GAP_Y = 28;
 
 /**
