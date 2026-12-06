@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from test_executor import Rig
 
 from silp_adapters.llm import DbUsageRecorder, ModelRouter, load_models_config
 from silp_core.errors import BudgetExceeded
@@ -24,6 +23,7 @@ from silp_core.skills import SkillRegistry
 from silp_db.models import Job, Task
 from support import JOB, StepClock, ev, make_store
 from support_llm import FakeClient, FakeStructuredLLM, reply
+from support_rig import Rig
 from support_skills import EchoSkill, FlakySkill
 
 CONFIG = load_models_config(Path(__file__).resolve().parents[2] / "config/models.yaml")

@@ -12,7 +12,7 @@ from silp_core.clock import Clock
 from silp_core.errors import SilpError
 from silp_core.events import EventStore, NewEvent
 from silp_core.policy import Actor, ApprovalStep, Deny, PolicyEngine, Role
-from silp_db.models import Approval, Task
+from silp_db.models import Approval
 
 
 class ApprovalError(SilpError):
@@ -52,7 +52,6 @@ class ApprovalService:
             approval = await session.get(Approval, approval_id)
             if approval is None:
                 raise ApprovalError(f"approval {approval_id} not found")
-            task = await session.get(Task, approval.task_id)
             siblings = (
                 await session.scalars(
                     select(Approval)
@@ -65,7 +64,9 @@ class ApprovalService:
         if any(s.step_index < approval.step_index and s.status == "pending" for s in siblings):
             raise ApprovalError("an earlier approval step is still pending")
 
-        context = (task.input_json.get("approval_context", {}) if task else {}) or {}
+        # Check the approver against the amount this approval was requested for (recorded when
+        # the executor derived it from verified data), never against planner-written task input.
+        context = {"amount_inr": approval.amount_inr}
         step = ApprovalStep(
             role=cast(Role, approval.required_role), amount_limited=approval.amount_limited
         )

@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from test_executor import Rig, tasks_of
 
 from silp_core.executor import ApprovalError, ApprovalService, PolicyDenied
 from silp_core.policy import Actor, PolicyEngine, load_policy
 from silp_db.models import Approval
 from support import JOB, T1, create_job
+from support_rig import Rig, tasks_of
 from support_skills import EchoSkill, GatedSkill
 
 POLICY = Path(__file__).resolve().parents[2] / "config/policies/default.yaml"

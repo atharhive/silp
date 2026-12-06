@@ -3,13 +3,18 @@
 from pathlib import Path
 from typing import Any
 
+import pytest
 from pydantic import BaseModel, ConfigDict
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
-from test_executor import Rig
 
 from silp_adapters.vendor_history import StaticVendorHistory
+from silp_core.executor import ApprovalService, PolicyDenied
+from silp_core.policy import Actor, PolicyEngine, load_policy
+from silp_db.models import Approval
 from silp_skills.po_manager import DraftPo, IssuePo
 from support import create_job
+from support_rig import Rig
 from support_skills import CannedSkill
 
 
@@ -23,6 +28,7 @@ class LooseIssuePo(IssuePo):
     input_model = LooseInput
 
 
+POLICY = Path(__file__).resolve().parents[2] / "config/policies/default.yaml"
 BOM = {"items": [{"line_id": "L1", "description": "TMT bars", "quantity": 40.0, "unit": "mt"}]}
 QUOTE = {"quote": {"vendor_id": "A", "vendor_name": "Sample — Acme Steel", "items": [
     {"line_id": "L1", "unit_price": 1, "unit": "mt", "lead_time_days": 7}]}}  # fmt: skip
@@ -138,3 +144,21 @@ async def test_nothing_is_mailed_before_approval(
     assert rig.mail.sent() == []
     assert (await rig.task(IDS["issue"])).status == "awaiting_approval"
     assert await rig.job_status() == "running"  # parked for a human, not failed
+
+
+async def test_finance_can_approve_an_amount_the_skill_derived_and_the_po_goes_out(
+    sessions: async_sessionmaker[AsyncSession], tmp_path: Path
+) -> None:
+    rig = await seed(sessions, tmp_path, 600_000, known_vendor=True)
+    service = ApprovalService(rig.store, rig.sessions, PolicyEngine(load_policy(POLICY)), rig.clock)
+    async with sessions() as s:
+        (approval,) = (await s.scalars(select(Approval))).all()
+    with pytest.raises(PolicyDenied):  # a project manager's limit is below the drafted amount
+        await service.decide(
+            approval.id, Actor("01USER", "project_manager"), approve=True, channel="web"
+        )
+    await service.decide(approval.id, Actor("01USER", "finance"), approve=True, channel="web")
+    for _ in range(3):
+        await rig.executor.tick()
+    assert (await rig.task(IDS["issue"])).status == "done"
+    assert len(rig.mail.sent()) == 1
