@@ -151,3 +151,12 @@ def test_lead_time_level_boundaries(slack: int, level_: str) -> None:
 def test_critical_mitigation_names_the_delay() -> None:
     risk = assess("L1", "A", 14, TODAY + timedelta(days=11), TODAY)
     assert "3 days late" in risk.mitigation
+
+
+@pytest.mark.parametrize(
+    ("written", "expected"),
+    [("Bags", "bag"), ("bag", "bag"), ("Nos", "nos"), ("Tonnes", "mt"), ("kgs", "kg"),
+     ("cum", "cum"), ("sqm", "sqm"), ("MT.", "mt"), ("Cubic Metre", "cum")],
+)  # fmt: skip
+def test_units_are_recognised_as_people_write_them(written: str, expected: str) -> None:
+    assert canonical(written) == expected
