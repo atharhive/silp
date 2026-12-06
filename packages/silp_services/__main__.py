@@ -1,4 +1,4 @@
-"""Admin commands: `python -m silp_services migrate | create-admin NAME`."""
+"""Admin commands: `python -m silp_services migrate | create-admin NAME | seed-demo`."""
 
 import argparse
 import asyncio
@@ -30,14 +30,32 @@ async def create_admin(name: str) -> None:
     print(f"admin key {key_id} created. Save it now, it cannot be shown again:\n{secret}")
 
 
+async def demo() -> None:
+    """Load the sample project and a job that runs on the sample files, no model needed."""
+    from silp_services.demo import seed_demo
+    from silp_services.runtime import init_schema
+
+    rt = build_runtime(Settings.from_env())
+    try:
+        await init_schema(rt)
+        out = await seed_demo(rt)
+    finally:
+        await rt.aclose()
+    print(f"demo project {out['project_id']} and job {out['job_id']} are ready.")
+    print(f"admin key (shown once):\n{out['admin_key']}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="silp_services")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("migrate", help="apply database migrations")
     admin = sub.add_parser("create-admin", help="create an admin and print its API key")
     admin.add_argument("name")
+    sub.add_parser("seed-demo", help="load a demo project that runs without a model")
     args = parser.parse_args()
-    if args.cmd == "migrate":
+    if args.cmd == "seed-demo":
+        asyncio.run(demo())
+    elif args.cmd == "migrate":
         migrate()
     else:
         asyncio.run(create_admin(args.name))

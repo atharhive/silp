@@ -13,6 +13,9 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 - Twelve built-in skills (BOM extraction, vendor discovery, RFQ draft/send/quote parsing, bid levelling, lead-time risk, PO draft/issue/delivery/delay checks, status Q&A), deterministic unit and landed-cost maths, document parsing, search providers, fictional sample data and an end-to-end procurement job test (M5).
 - REST API under `/api/v1` with API-key auth, RFC 7807 errors, rate limiting, server-sent events, uploads and an admin surface; MCP server (stdio and HTTP) with the eleven PRD tools and resources; Telegram bot with account linking, requests, approvals by button and proactive notifications; a mock Amber client; the worker, a shared runtime and admin CLI; security tests for auth, project isolation, webhook secret and prompt injection (M6).
 
+- Command Center web app at `/app/` (M7): sign-in with an API key, overview with live activity, jobs with a live plan graph, filterable timeline and a "now" panel, approvals inbox with evidence, bid comparison with XLSX download, files with CSV/XLSX/PDF previews, audit log with CSV export, team and roles with an editable approval-limits policy, costs and performance, and a time machine in simulation mode. Light and dark themes, a token-enforced design system, per-page unslop audits, Playwright flows with visual baselines, and a Lighthouse accessibility score of 100 on every page.
+- Console endpoints (`/overview`, `/audit`, `/documents`, bids, `/admin/users`, `/admin/policies`, `/clock`), cross-process policy edits through a hot-reloaded override file, `python -m silp_services seed-demo`, and static serving of the web build via `SILP_WEB_DIR`.
+
 ### Fixed
 - Claim paths with hyphenated ids (such as vendor ids) are now resolved by the trust layer.
 - Approvers are checked against the amount recorded on the approval, not planner-written task input.

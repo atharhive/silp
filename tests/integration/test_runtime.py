@@ -28,6 +28,7 @@ def settings(tmp_path: Path, **extra: str) -> Settings:
         "SILP_ARTIFACT_DIR": str(tmp_path / "art"),
         "SILP_OUTBOX_DIR": str(tmp_path / "out"),
         "SILP_CONFIG_DIR": str(ROOT / "config"),
+        "SILP_POLICY_FILE": str(tmp_path / "policy.yaml"),
         "SILP_VENDOR_REGISTRY": str(ROOT / "data/samples/vendors/registry.yaml"),
         **extra,
     }
@@ -38,6 +39,23 @@ async def runtime(tmp_path: Path, **extra: str) -> Runtime:
     rt = build_runtime(settings(tmp_path, **extra))
     await init_schema(rt)
     return rt
+
+
+async def test_a_limit_edited_in_the_api_process_reaches_the_worker_process(tmp_path: Path) -> None:
+    from silp_core.policy import edited
+
+    api, worker = await runtime(tmp_path), await runtime(tmp_path)  # two processes, one policy file
+    try:
+        assert worker.policy.limits["project_manager"] == 500_000
+        api.policy.apply(edited(api.policy.config, project_manager=100_000, finance=3_000_000))
+        assert worker.policy.limits == {"project_manager": 100_000, "finance": 3_000_000}
+        assert worker.policy.config.escalation_hours == 24
+        restarted = await runtime(tmp_path)  # and it survives a restart
+        assert restarted.policy.limits["finance"] == 3_000_000
+        await restarted.aclose()
+    finally:
+        await api.aclose()
+        await worker.aclose()
 
 
 def test_settings_read_the_environment_and_keep_only_known_secrets() -> None:
@@ -135,7 +153,7 @@ async def test_unanswered_approvals_are_escalated_to_an_admin_by_the_worker(
     await drafted_job(r)
     await r.app.request_action(await r.principal("service"), JOB, "issue_po")
     stop = asyncio.Event()
-    loop_task = asyncio.create_task(housekeeping(r.app.approvals, 24, stop, every=0.01))
+    loop_task = asyncio.create_task(housekeeping(r.app.approvals, lambda: 24, stop, every=0.01))
     await asyncio.sleep(0.05)
     async with sessions() as s:
         assert (await s.scalars(select(Approval))).one().required_role == "finance"  # too soon

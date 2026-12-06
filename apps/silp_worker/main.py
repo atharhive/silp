@@ -4,6 +4,7 @@ import asyncio
 import contextlib
 import logging
 import signal
+from collections.abc import Callable
 
 from silp_core.executor import ApprovalService
 from silp_services.runtime import Runtime, Settings, build_runtime
@@ -13,12 +14,17 @@ HOUSEKEEPING_SECONDS = 30.0
 
 
 async def housekeeping(
-    approvals: ApprovalService, escalation_hours: int, stop: asyncio.Event, every: float
+    approvals: ApprovalService,
+    escalation_hours: Callable[[], int],
+    stop: asyncio.Event,
+    every: float,
 ) -> None:
     """Escalate approvals nobody answered. A failure is logged and tried again next round."""
     while not stop.is_set():
         try:
-            moved = await approvals.escalate_overdue(escalation_hours)
+            moved = await approvals.escalate_overdue(
+                escalation_hours()
+            )  # read each round: edits apply
             if moved:
                 log.info("escalated %d overdue approval(s) to an admin", moved)
         except Exception:
@@ -29,8 +35,11 @@ async def housekeeping(
 
 async def run_worker(rt: Runtime, stop: asyncio.Event) -> None:
     """Run until `stop` is set; in-flight work gets a short drain, the rest is resumed later."""
-    escalation = rt.policy_config.escalation_hours
-    side = asyncio.create_task(housekeeping(rt.approvals, escalation, stop, HOUSEKEEPING_SECONDS))
+    side = asyncio.create_task(
+        housekeeping(
+            rt.approvals, lambda: rt.policy.config.escalation_hours, stop, HOUSEKEEPING_SECONDS
+        )
+    )
     try:
         await rt.executor.run(stop)
     finally:

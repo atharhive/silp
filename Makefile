@@ -1,4 +1,4 @@
-.PHONY: sync lint fmt type test cov schemas migrate create-admin api worker bot mcp
+.PHONY: sync lint fmt type test cov schemas migrate create-admin api worker bot mcp web-install web-dev web-build web-test web-lint web-e2e
 
 sync:
 	uv sync
@@ -43,3 +43,24 @@ bot:
 
 mcp:
 	@$(RUN) silp_mcp
+
+# Command Center (apps/web). Needs Node 22 and pnpm.
+web-install:
+	cd apps/web && pnpm install --frozen-lockfile
+
+web-dev:
+	cd apps/web && pnpm dev
+
+web-build:
+	cd apps/web && pnpm build
+
+web-test:
+	cd apps/web && pnpm test
+
+web-lint:
+	cd apps/web && pnpm lint && pnpm typecheck
+
+# Browser tests: builds the app, starts a fresh seeded Silp, drives it in Chromium.
+# First time: cd apps/web && pnpm exec playwright install chromium
+web-e2e: web-build
+	cd apps/web && pnpm e2e

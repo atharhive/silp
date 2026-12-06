@@ -1,0 +1,99 @@
+/*
+ * Design tokens. The only place colours and sizes are defined.
+ * Everything else uses the Tailwind names mapped in theme.css (bg-surface, text-fg-2 ...),
+ * and scripts/check-tokens.mjs fails the build if a raw colour appears anywhere else.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Neutrals: zinc. Three text roles, three surfaces, two lines. */
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --surface-2: #f4f4f5;
+  --line: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --fg: #18181b;
+  --fg-2: #52525b;
+  --fg-3: #6b6b75;
+
+  /* The one accent: construction amber. Primary actions and live states only. */
+  --accent: #e8a33d;
+  --accent-hover: #d99529;
+  --accent-fg: #1f1400;
+  --accent-text: #8a5700; /* the accent when it has to be readable text on a light surface */
+  --accent-soft: #fdf3e1;
+
+  /* Meaning, never decoration. Each has a strong tone (text, dots) and a soft background. */
+  --success: #12703a;
+  --success-soft: #e6f4ea;
+  --warning: #92580a;
+  --warning-soft: #fcf0d8;
+  --danger: #c4302b;
+  --danger-soft: #fdeceb;
+  --info: #2563a8;
+  --info-soft: #e8f0fa;
+
+  --overlay: rgb(24 24 27 / 0.4);
+  --shadow-pop: 0 4px 16px rgb(24 24 27 / 0.12), 0 0 0 1px var(--line);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #09090b;
+  --surface: #111113;
+  --surface-2: #1b1b1f;
+  --line: #27272a;
+  --line-strong: #3f3f46;
+  --fg: #f4f4f5;
+  --fg-2: #a1a1aa;
+  --fg-3: #8d8d97;
+
+  --accent-hover: #f0b255;
+  --accent-text: #f0b255;
+  --accent-soft: #2a2010;
+
+  --success: #4ade80;
+  --success-soft: #11261a;
+  --warning: #e0a53a;
+  --warning-soft: #2a2110;
+  --danger: #f87171;
+  --danger-soft: #2d1412;
+  --info: #6aa8f0;
+  --info-soft: #10203a;
+
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 4px 16px rgb(0 0 0 / 0.5), 0 0 0 1px var(--line);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #09090b;
+    --surface: #111113;
+    --surface-2: #1b1b1f;
+    --line: #27272a;
+    --line-strong: #3f3f46;
+    --fg: #f4f4f5;
+    --fg-2: #a1a1aa;
+    --fg-3: #8d8d97;
+
+    --accent-hover: #f0b255;
+    --accent-text: #f0b255;
+    --accent-soft: #2a2010;
+
+    --success: #4ade80;
+    --success-soft: #11261a;
+    --warning: #e0a53a;
+    --warning-soft: #2a2110;
+    --danger: #f87171;
+    --danger-soft: #2d1412;
+    --info: #6aa8f0;
+    --info-soft: #10203a;
+
+    --overlay: rgb(0 0 0 / 0.6);
+    --shadow-pop: 0 4px 16px rgb(0 0 0 / 0.5), 0 0 0 1px var(--line);
+  }
+}

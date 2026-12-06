@@ -84,6 +84,28 @@ class EventStore:
         async with self._sessions() as session:
             return [_to_stored(r) for r in (await session.scalars(query)).all()]
 
+    async def recent(
+        self,
+        *,
+        before_seq: int | None = None,
+        limit: int = 100,
+        type: str | None = None,
+        actor: str | None = None,
+        job_id: str | None = None,
+    ) -> list[StoredEvent]:
+        """Events newest first, optionally older than `before_seq` and filtered."""
+        query = select(Event).order_by(Event.seq.desc()).limit(limit)
+        if before_seq is not None:
+            query = query.where(Event.seq < before_seq)
+        if type is not None:
+            query = query.where(Event.type == type)
+        if actor is not None:
+            query = query.where(Event.actor == actor)
+        if job_id is not None:
+            query = query.where(Event.job_id == job_id)
+        async with self._sessions() as session:
+            return [_to_stored(r) for r in (await session.scalars(query)).all()]
+
     async def rebuild_job(self, job_id: str) -> int:
         """Rebuild the job's projections from its latest checkpoint plus later events.
 

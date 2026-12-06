@@ -1,6 +1,12 @@
 """PolicyEngine: RBAC plus approval routing. Pure Python, no eval, fails closed (FR-20..FR-25)."""
 
+import logging
+import os
+from pathlib import Path
 from typing import Any
+
+import yaml
+from pydantic import ValidationError
 
 from silp_core.policy.models import (
     Actor,
@@ -11,7 +17,10 @@ from silp_core.policy.models import (
     PolicyConfig,
     RequireApproval,
     Role,
+    load_policy,
 )
+
+log = logging.getLogger("silp.policy")
 
 # PRD 4.2 for ordinary (reversible) actions.
 ACTION_ROLES: dict[str, frozenset[Role]] = {
@@ -42,15 +51,75 @@ REQUEST_ROLES: dict[str, frozenset[Role]] = {
 class PolicyEngine:
     """Decides what an actor may do and who must approve it."""
 
-    def __init__(self, config: PolicyConfig) -> None:
+    def __init__(self, config: PolicyConfig, *, source: Path | None = None) -> None:
+        """`source` is a file shared between processes: edits are saved there, and a change
+        made by another process is picked up on the next decision."""
+        self._source = source
+        self._seen: int | None = self._mtime()
+        self.load_error: str | None = None
+        self._set(config)
+
+    @classmethod
+    def from_file(cls, default: Path, *, override: Path) -> "PolicyEngine":
+        """The policy in `override` if it exists (edits made in the app), else `default`."""
+        engine = cls(load_policy(default), source=override)
+        engine._seen = None  # the file, if it exists, is newer than the default
+        engine._refresh()
+        return engine
+
+    @property
+    def config(self) -> PolicyConfig:
+        self._refresh()
+        return self._cfg
+
+    @property
+    def limits(self) -> dict[Role, int]:
+        self._refresh()
+        return dict(self._limits)
+
+    def apply(self, config: PolicyConfig) -> None:
+        """Use `config` from now on and, if there is a shared file, save it there."""
+        self._set(config)
+        if self._source is not None:
+            self._source.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self._source.with_name(self._source.name + ".tmp")
+            tmp.write_text(
+                yaml.safe_dump(config.model_dump(mode="json", exclude_none=True), sort_keys=False),
+                encoding="utf-8",
+            )
+            os.replace(tmp, self._source)  # readers never see half a file
+            self._seen = self._mtime()
+        self.load_error = None
+
+    def _set(self, config: PolicyConfig) -> None:
         self._cfg = config
         self._limits: dict[Role, int] = {
             "project_manager": config.limits_inr.project_manager,
             "finance": config.limits_inr.finance,
         }
 
+    def _mtime(self) -> int | None:
+        try:
+            return self._source.stat().st_mtime_ns if self._source else None
+        except FileNotFoundError:
+            return None
+
+    def _refresh(self) -> None:
+        """Reload when another process changed the shared file. A bad file keeps the old policy."""
+        now = self._mtime()
+        if self._source is None or now is None or now == self._seen:
+            return
+        self._seen = now
+        try:
+            self._set(load_policy(self._source))
+            self.load_error = None
+        except (OSError, ValueError, ValidationError, yaml.YAMLError) as exc:
+            self.load_error = str(exc)
+            log.error("ignoring unreadable policy file %s: %s", self._source, exc)
+
     def check(self, actor: Actor, action: str, context: dict[str, Any] | None = None) -> Decision:
         """Evaluate `action` for `actor`. Unknown actions are denied."""
+        self._refresh()
         ctx = context or {}
         if action in ACTION_ROLES:
             return self._check_plain(actor, action, ctx)
@@ -66,6 +135,7 @@ class PolicyEngine:
         context: dict[str, Any] | None = None,
     ) -> Allow | Deny:
         """May `actor` approve `step`? Re-checked server-side on every decision (FR-24)."""
+        self._refresh()
         ctx = context or {}
         if actor.role == "service":
             return Deny("the service role can never approve")

@@ -10,6 +10,7 @@ from silp_core.policy.models import (
     PolicyConfig,
     RequireApproval,
     Role,
+    edited,
     load_policy,
 )
 
@@ -25,5 +26,6 @@ __all__ = [
     "PolicyEngine",
     "RequireApproval",
     "Role",
+    "edited",
     "load_policy",
 ]

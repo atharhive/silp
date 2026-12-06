@@ -38,7 +38,7 @@ from silp_core.events import EventStore
 from silp_core.executor import ApprovalService, Executor, ExecutorConfig
 from silp_core.llm import CallContext, Structured
 from silp_core.planner import Planner, PlanningService
-from silp_core.policy import PolicyConfig, PolicyEngine, load_policy
+from silp_core.policy import PolicyEngine
 from silp_db.engine import create_all, create_engine, session_factory
 from silp_services.admin import AdminService
 from silp_services.app import SilpApp
@@ -58,7 +58,9 @@ class Settings:
     artifact_dir: Path = Path("var/artifacts")
     outbox_dir: Path = Path("var/outbox")
     config_dir: Path = Path("config")
+    policy_file: Path = Path("var/policy.yaml")  # approval limits edited in the app
     vendor_registry: Path = Path("data/samples/vendors/registry.yaml")
+    web_dir: Path | None = None  # the built Command Center (apps/web/dist), served at /app/
     model_profile: str = "cloud"
     sim_mode: bool = False
     sim_speed: float = 1.0
@@ -77,7 +79,9 @@ class Settings:
             artifact_dir=Path(e.get("SILP_ARTIFACT_DIR", str(defaults.artifact_dir))),
             outbox_dir=Path(e.get("SILP_OUTBOX_DIR", str(defaults.outbox_dir))),
             config_dir=Path(e.get("SILP_CONFIG_DIR", str(defaults.config_dir))),
+            policy_file=Path(e.get("SILP_POLICY_FILE", str(defaults.policy_file))),
             vendor_registry=Path(e.get("SILP_VENDOR_REGISTRY", str(defaults.vendor_registry))),
+            web_dir=Path(e["SILP_WEB_DIR"]) if e.get("SILP_WEB_DIR") else None,
             model_profile=e.get("SILP_MODEL_PROFILE", defaults.model_profile),
             sim_mode=e.get("SILP_SIM_MODE", "false").lower() in ("1", "true", "yes"),
             sim_speed=float(e.get("SILP_SIM_SPEED", defaults.sim_speed)),
@@ -115,7 +119,7 @@ class Runtime:
     sessions: async_sessionmaker[AsyncSession]
     clock: Clock
     store: EventStore
-    policy_config: PolicyConfig
+    policy: PolicyEngine
     app: SilpApp
     admin: AdminService
     limiter: RateLimiter
@@ -191,8 +195,9 @@ def build_runtime(settings: Settings, *, clock: Clock | None = None) -> Runtime:
         )
     http = httpx.AsyncClient(timeout=30.0)
     store = EventStore(sessions, clock)
-    policy_config = load_policy(settings.config_dir / "policies/default.yaml")
-    policy = PolicyEngine(policy_config)
+    policy = PolicyEngine.from_file(
+        settings.config_dir / "policies/default.yaml", override=settings.policy_file
+    )
     model, model_ready = _model(settings, sessions, clock, http)
 
     vendors = YamlVendorRegistry(settings.vendor_registry)
@@ -241,7 +246,7 @@ def build_runtime(settings: Settings, *, clock: Clock | None = None) -> Runtime:
         sessions=sessions,
         clock=clock,
         store=store,
-        policy_config=policy_config,
+        policy=policy,
         app=app,
         admin=AdminService(sessions, clock, policy, auth),
         limiter=RateLimiter(clock, limit=settings.rate_limit_per_minute),

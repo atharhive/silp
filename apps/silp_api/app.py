@@ -23,6 +23,7 @@ from silp_core.errors import (
 from silp_services.admin import AdminService
 from silp_services.app import MAX_UPLOAD_BYTES, SilpApp
 from silp_services.auth import Principal
+from silp_services.console import ConsoleService
 from silp_services.ratelimit import RateLimited, RateLimiter
 
 PROBLEM = "application/problem+json"
@@ -83,6 +84,13 @@ class LinkCodeRequest(_Body):
     user_id: str
 
 
+class PolicyEdit(_Body):
+    project_manager_limit_inr: int = Field(gt=0)
+    finance_limit_inr: int = Field(gt=0)
+    escalation_hours: int = Field(ge=1, le=720)
+    first_time_vendor_role: str = "project_manager"
+
+
 class SimClock(_Body):
     speed: float | None = Field(default=None, gt=0)
     jump_to: datetime | None = None
@@ -104,6 +112,7 @@ def create_api(
     lifespan: Callable[[FastAPI], AbstractAsyncContextManager[None]] | None = None,
 ) -> FastAPI:
     """Build the FastAPI application around a SilpApp."""
+    console = ConsoleService(app)
     api = FastAPI(title="Silp API", version="0.1.0", lifespan=lifespan)
 
     @api.exception_handler(SilpError)
@@ -186,7 +195,9 @@ def create_api(
         return await app.start_job(p, body.project_id, body.text)
 
     @v1.get("/jobs")
-    async def list_jobs(project_id: str, p: Me, limit: int = 20) -> list[dict[str, Any]]:
+    async def list_jobs(
+        p: Me, project_id: str | None = None, limit: int = 20
+    ) -> list[dict[str, Any]]:
         return await app.list_jobs(p, project_id, limit)
 
     @v1.get("/jobs/{job_id}")
@@ -277,7 +288,78 @@ def create_api(
 
     @v1.get("/metrics/costs")
     async def costs(p: Me) -> dict[str, Any]:
-        return await app.costs(p)
+        return await console.costs(p)
+
+    @v1.get("/overview")
+    async def overview(p: Me) -> dict[str, Any]:
+        return await console.overview(p)
+
+    @v1.get("/audit")
+    async def audit(
+        p: Me,
+        before_seq: int | None = None,
+        limit: int = 100,
+        type: str | None = None,
+        actor: str | None = None,
+        job_id: str | None = None,
+    ) -> list[dict[str, Any]]:
+        return await console.audit(
+            p, before_seq=before_seq, limit=limit, type=type, actor=actor, job_id=job_id
+        )
+
+    @v1.get("/audit.csv")
+    async def audit_export(
+        p: Me,
+        type: str | None = None,
+        actor: str | None = None,
+        job_id: str | None = None,
+    ) -> Response:
+        body = await console.audit_csv(p, type=type, actor=actor, job_id=job_id)
+        return Response(
+            body,
+            media_type="text/csv",
+            headers={"Content-Disposition": "attachment; filename=silp-audit.csv"},
+        )
+
+    @v1.get("/documents")
+    async def documents(p: Me, project_id: str | None = None) -> list[dict[str, Any]]:
+        return await console.documents(p, project_id)
+
+    @v1.get("/artifacts/{artifact_id}/preview")
+    async def artifact_preview(artifact_id: str, p: Me) -> dict[str, Any]:
+        return await console.preview(p, artifact_id)
+
+    @v1.get("/jobs/{job_id}/bids")
+    async def bids(job_id: str, p: Me) -> dict[str, Any]:
+        return await console.bids(p, job_id)
+
+    @v1.get("/jobs/{job_id}/files/{artifact_id}")
+    async def job_file(job_id: str, artifact_id: str, p: Me) -> Response:
+        name, mime, data = await console.job_file(p, job_id, artifact_id)
+        disposition = f"attachment; filename*=UTF-8''{quote(name)}"
+        return Response(data, media_type=mime, headers={"Content-Disposition": disposition})
+
+    @v1.get("/admin/users")
+    async def users(p: Me) -> list[dict[str, Any]]:
+        return await console.users(p)
+
+    @v1.get("/admin/policies")
+    async def get_policy(p: Me) -> dict[str, Any]:
+        return await console.policy(p)
+
+    @v1.put("/admin/policies")
+    async def put_policy(body: PolicyEdit, p: Me) -> dict[str, Any]:
+        return await console.set_policy(
+            p,
+            project_manager=body.project_manager_limit_inr,
+            finance=body.finance_limit_inr,
+            escalation_hours=body.escalation_hours,
+            first_time_vendor_role=body.first_time_vendor_role,
+        )
+
+    @v1.get("/clock")
+    async def clock(p: Me) -> dict[str, Any]:
+        return console.clock()
 
     @v1.post("/admin/users", status_code=201)
     async def create_user(body: NewUser, p: Me) -> dict[str, str | None]:

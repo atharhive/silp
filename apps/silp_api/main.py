@@ -2,8 +2,10 @@
 
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from sqlalchemy import text
 
 from silp_api.app import create_api
@@ -21,6 +23,7 @@ def create_app(
     *,
     on_close: Callable[[], Awaitable[None]] | None = None,
     allowed_hosts: Sequence[str] = (),
+    web_dir: Path | None = None,
 ) -> FastAPI:
     """The API with the MCP endpoint mounted beside it."""
     mcp_app = create_http_app(app, limiter=limiter, allowed_hosts=allowed_hosts)
@@ -44,13 +47,37 @@ def create_app(
         return True
 
     api = create_api(app, admin, limiter, ready=ready, lifespan=lifespan)
+    if web_dir is not None and (web_dir / "index.html").is_file():
+        _serve_web(api, web_dir.resolve())
     api.mount("/", mcp_app)  # after the REST routes, so /api/v1 keeps winning; serves /mcp
     return api
+
+
+def _serve_web(api: FastAPI, root: Path) -> None:
+    """The built web app at /app/. Unknown paths get index.html so client-side routes reload."""
+    index = root / "index.html"
+
+    @api.get("/app", include_in_schema=False)
+    @api.get("/app/{path:path}", include_in_schema=False)
+    async def web(path: str = "") -> FileResponse:
+        target = (root / path).resolve()
+        if target.is_file() and target.is_relative_to(root):
+            immutable = target.parent.name == "assets"  # hashed file names never change
+            headers = {"Cache-Control": "public, max-age=31536000, immutable"} if immutable else {}
+            return FileResponse(target, headers=headers)
+        if path.startswith("assets/") or "." in Path(path).name:
+            raise HTTPException(404, "not found")  # a missing file is not a page
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
 
 
 def create() -> FastAPI:
     """uvicorn factory: `uvicorn silp_api.main:create --factory`."""
     rt = build_runtime(Settings.from_env())
     return create_app(
-        rt.app, rt.admin, rt.limiter, on_close=rt.aclose, allowed_hosts=rt.settings.allowed_hosts
+        rt.app,
+        rt.admin,
+        rt.limiter,
+        on_close=rt.aclose,
+        allowed_hosts=rt.settings.allowed_hosts,
+        web_dir=rt.settings.web_dir,
     )

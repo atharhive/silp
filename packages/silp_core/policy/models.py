@@ -84,6 +84,42 @@ class PolicyConfig(_Strict):
     escalation_hours: int = Field(default=24, gt=0)
 
 
+def edited(
+    config: PolicyConfig,
+    *,
+    project_manager: int,
+    finance: int,
+    escalation_hours: int | None = None,
+    first_time_vendor_role: Role | None = None,
+) -> PolicyConfig:
+    """A copy of `config` with new approval limits. Raises ValueError if they make no sense.
+
+    The PO amount rules are rewritten to the new ceilings so the limits and the rules cannot
+    disagree. Which actions always need a human is never changed here.
+    """
+    if project_manager <= 0 or finance <= 0:
+        raise ValueError("limits must be positive amounts in rupees")
+    if project_manager >= finance:
+        raise ValueError("the project manager limit must be below the finance limit")
+    hours = config.escalation_hours if escalation_hours is None else escalation_hours
+    if not 1 <= hours <= 720:
+        raise ValueError("escalation must be between 1 and 720 hours")
+    ceilings = iter((project_manager, finance))
+    rules = []
+    for rule in config.rules:
+        if rule.action == "issue_po" and rule.when and rule.when.amount_inr_lte is not None:
+            rule = rule.model_copy(update={"when": When(amount_inr_lte=next(ceilings))})
+        rules.append(rule)
+    return config.model_copy(
+        update={
+            "limits_inr": Limits(project_manager=project_manager, finance=finance),
+            "rules": rules,
+            "escalation_hours": hours,
+            "first_time_vendor_role": first_time_vendor_role or config.first_time_vendor_role,
+        }
+    )
+
+
 def load_policy(path: Path) -> PolicyConfig:
     """Load and validate a policy YAML file. Unknown keys or roles raise ValidationError."""
     return PolicyConfig.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
