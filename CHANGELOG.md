@@ -5,4 +5,7 @@ All notable changes are documented here. Format: [Keep a Changelog](https://keep
 ## [Unreleased]
 
 ### Added
-- Repository tooling: uv workspace, ruff, mypy, pytest, pre-commit, CI (M0).
+- Repository tooling: uv project, ruff, mypy, pytest, pre-commit, CI (M0).
+- `SilpEnvelope` schemas with JSON Schema export, and the trust layer: citation enforcement, grounding checks, confidence scoring (M1).
+- Clock abstraction with `SimClock`, SQLAlchemy models and migrations, append-only event store with projections, checkpoints and rebuild (M2).
+- YAML policy engine with RBAC and ordered, limit-aware approvals; executor with leases, retries and backoff; scheduler; idempotent mail adapter; approval service with escalation; `kill -9` resume test (M3).
