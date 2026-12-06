@@ -60,6 +60,7 @@ class Settings:
     config_dir: Path = Path("config")
     policy_file: Path = Path("var/policy.yaml")  # approval limits edited in the app
     vendor_registry: Path = Path("data/samples/vendors/registry.yaml")
+    web_dir: Path | None = None  # the built Command Center (apps/web/dist), served at /app/
     model_profile: str = "cloud"
     sim_mode: bool = False
     sim_speed: float = 1.0
@@ -80,6 +81,7 @@ class Settings:
             config_dir=Path(e.get("SILP_CONFIG_DIR", str(defaults.config_dir))),
             policy_file=Path(e.get("SILP_POLICY_FILE", str(defaults.policy_file))),
             vendor_registry=Path(e.get("SILP_VENDOR_REGISTRY", str(defaults.vendor_registry))),
+            web_dir=Path(e["SILP_WEB_DIR"]) if e.get("SILP_WEB_DIR") else None,
             model_profile=e.get("SILP_MODEL_PROFILE", defaults.model_profile),
             sim_mode=e.get("SILP_SIM_MODE", "false").lower() in ("1", "true", "yes"),
             sim_speed=float(e.get("SILP_SIM_SPEED", defaults.sim_speed)),
