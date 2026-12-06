@@ -40,8 +40,10 @@ export function TimeMachine() {
       <div className="max-w-2xl space-y-6">
         <Section title="Simulated time">
           <div className="space-y-1 px-4 py-4">
-            <p className="num text-xl text-fg" aria-live="polite">{formatDateTime(c.now)}</p>
-            <p className="text-sm text-fg-2">Running at {speedLabel(c.speed)}</p>
+            <p className="num text-xl text-fg" aria-live="polite">
+              <time dateTime={c.now}>{formatDateTime(c.now)}</time>
+            </p>
+            <p className="text-sm text-fg-2">{c.speed === 1 ? "Running in real time" : `Running at ${speedLabel(c.speed)} real time`}</p>
           </div>
         </Section>
         {!admin ? (

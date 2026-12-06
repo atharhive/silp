@@ -25,7 +25,7 @@ export function Jobs() {
       header: "Request",
       render: (j) => (
         <span className="flex min-w-0 items-baseline gap-2">
-          <span className="max-w-[32rem] truncate text-fg">{j.text}</span>
+          <span className="max-w-[22rem] truncate text-fg">{j.text}</span>
           <span className="num text-xs text-fg-3">{shortId(j.id)}</span>
         </span>
       ),
