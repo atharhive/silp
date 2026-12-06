@@ -48,3 +48,11 @@ class VendorRegistry(Protocol):
     async def find(self, category: str, city: str | None = None) -> list[RegistryVendor]:
         """Vendors that supply `category`, same-city ones first."""
         ...
+
+
+class VendorHistory(Protocol):
+    """Whether a vendor has been used on this project before (a first PO needs a PM)."""
+
+    async def has_history(self, vendor_id: str) -> bool:
+        """True only when the vendor is known; unknown means first-time."""
+        ...

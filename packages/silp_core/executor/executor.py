@@ -25,6 +25,7 @@ from silp_core.executor.approvals import new_approval_id
 from silp_core.executor.scheduler import Scheduler
 from silp_core.policy import Actor, Allow, Deny, PolicyEngine, RequireApproval
 from silp_core.skills import (
+    ApprovalContextProvider,
     MailAdapter,
     RetryableError,
     Skill,
@@ -323,7 +324,10 @@ class Executor:
                 )
             ).all()
         if not steps:
-            context = task.input_json.get("approval_context", {})
+            if isinstance(skill, ApprovalContextProvider):
+                context = skill.approval_context(await self._upstream(task))
+            else:
+                context = task.input_json.get("approval_context", {})
             decision = self._policy.check(EXECUTOR_ACTOR, action, context)
             if isinstance(decision, Deny):
                 await self._fail(task, trace, f"policy denied {action}: {decision.reason}")

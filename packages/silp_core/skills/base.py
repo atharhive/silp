@@ -3,7 +3,7 @@
 from collections.abc import Iterator, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Protocol
+from typing import Any, Protocol, runtime_checkable
 
 from pydantic import BaseModel
 
@@ -61,6 +61,18 @@ class Skill(Protocol):
 
     async def run(self, ctx: SkillContext, inp: BaseModel) -> SilpEnvelope:
         """Do the work and return a cited, confidence-scored envelope."""
+        ...
+
+
+@runtime_checkable
+class ApprovalContextProvider(Protocol):
+    """An irreversible skill that works out the facts the policy needs (amount, first-time vendor).
+
+    They come from verified upstream results, never from the task input a planner wrote.
+    """
+
+    def approval_context(self, upstream: Mapping[str, SilpEnvelope]) -> dict[str, Any]:
+        """Facts for the policy check, e.g. {"amount_inr": 450000, "first_time_vendor": False}."""
         ...
 
 
