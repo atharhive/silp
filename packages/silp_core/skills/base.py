@@ -1,7 +1,7 @@
 """Skill contract (PRD section 8): what the executor needs to run any skill."""
 
-from collections.abc import Iterator
-from dataclasses import dataclass
+from collections.abc import Iterator, Mapping
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Protocol
 
@@ -39,6 +39,12 @@ class SkillContext:
     job_id: str
     task_id: str
     idempotency_key: str
+    # Results of the tasks this one depends on, keyed by task id (oldest plan first).
+    upstream: Mapping[str, SilpEnvelope] = field(default_factory=dict)
+
+    def upstream_from(self, skill: str) -> list[SilpEnvelope]:
+        """Upstream envelopes produced by the named skill."""
+        return [e for e in self.upstream.values() if e.skill == skill]
 
 
 class Skill(Protocol):

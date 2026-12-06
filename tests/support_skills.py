@@ -134,3 +134,12 @@ class GatedSkill(_Base):
             ctx.idempotency_key,
         )
         return self.ok()
+
+
+class ReadsUpstreamSkill(_Base):
+    """Echoes the `value` of the upstream echo envelopes, proving dependency results arrive."""
+
+    async def run(self, ctx: SkillContext, inp: BaseModel) -> SilpEnvelope:
+        self.calls += 1
+        seen = [e.data["value"] for e in ctx.upstream_from("producer")]
+        return self.ok(",".join(seen) or "none")

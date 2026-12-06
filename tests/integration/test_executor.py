@@ -20,6 +20,7 @@ from support_skills import (
     EchoSkill,
     FlakySkill,
     LowConfidenceSkill,
+    ReadsUpstreamSkill,
     SleepySkill,
     SlowSkill,
     UncitedSkill,
@@ -108,6 +109,18 @@ async def test_dependencies_run_in_order_and_job_completes(
     assert await rig.executor.tick() == 1
     assert (await rig.task(T2)).status == "done"
     assert await rig.job_status() == "done"
+
+
+async def test_a_task_receives_the_results_of_its_dependencies(
+    sessions: async_sessionmaker[AsyncSession], tmp_path: Path
+) -> None:
+    rig = Rig(sessions, tmp_path, [EchoSkill("producer"), ReadsUpstreamSkill("consumer")])
+    await create_job(rig.store, tasks_of((T1, "producer", []), (T2, "consumer", [T1])))
+    await rig.drain()
+    out = (await rig.task(T2)).output_envelope_json
+    assert out is not None and out["data"]["value"] == "x"  # the producer's value
+    first = (await rig.task(T1)).output_envelope_json
+    assert first is not None and first["skill"] == "producer"
 
 
 async def test_every_skill_call_logs_start_and_end_with_usage(  # T-LOG-01

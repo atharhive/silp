@@ -35,6 +35,7 @@ from silp_core.skills import (
 )
 from silp_core.trust import DEFAULT_THRESHOLD, apply_handoff_policy, enforce_citations
 from silp_db.models import Approval, Job, Task
+from silp_schemas import SilpEnvelope
 
 EXECUTOR_ACTOR = Actor("executor", "service")
 
@@ -214,6 +215,7 @@ class Executor:
         if skill.irreversible and not await self._approved(task, skill, trace):
             return
 
+        upstream = await self._upstream(task)
         ctx = SkillContext(
             clock=self._clock,
             mail=self._mail,
@@ -221,6 +223,7 @@ class Executor:
             job_id=task.job_id,
             task_id=task.id,
             idempotency_key=idempotency_key(task.id),
+            upstream=upstream,
         )
         started = self._clock.now()
         await self._append(
@@ -286,6 +289,22 @@ class Executor:
                 idempotency_key=ctx.idempotency_key,
             )
             await self._finalise_job(task.job_id, trace)
+
+    async def _upstream(self, task: Task) -> dict[str, SilpEnvelope]:
+        """Envelopes of the finished tasks this one depends on."""
+        if not task.deps_json:
+            return {}
+        async with self._sessions() as session:
+            rows = (
+                await session.scalars(
+                    select(Task).where(Task.id.in_(task.deps_json), Task.status == "done")
+                )
+            ).all()
+        return {
+            r.id: SilpEnvelope.model_validate(r.output_envelope_json)
+            for r in rows
+            if r.output_envelope_json
+        }
 
     # ---- approvals ------------------------------------------------------------------------
 
