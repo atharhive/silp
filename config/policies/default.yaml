@@ -1,0 +1,31 @@
+# Default approval policy (PRD sections 4.3 and 13). Admins edit this in the web app.
+# Rules are checked in order; the first rule whose `when` matches decides the approver role.
+
+limits_inr:
+  project_manager: 500000     # Rs 5,00,000 per PO
+  finance: 5000000            # Rs 50,00,000 per PO; above this only admin
+
+rules:
+  - action: issue_po
+    when: { amount_inr_lte: 500000 }
+    require_role: project_manager
+  - action: issue_po
+    when: { amount_inr_lte: 5000000 }
+    require_role: finance
+  - action: issue_po
+    require_role: admin
+  - action: send_rfq
+    require_role: project_manager
+  - action: activate_skill
+    require_role: admin
+  - action: delete_project
+    require_role: admin
+
+# These never run without a human decision, whoever started the job.
+always_human: [send_rfq, issue_po, activate_skill, delete_project]
+
+# A vendor never used before needs a project manager's approval whatever the amount.
+first_time_vendor_role: project_manager
+
+# Approval escalates to the next role after this many simulated hours without a decision.
+escalation_hours: 24

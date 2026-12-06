@@ -11,6 +11,7 @@ dependencies = [
     "greenlet>=3.5.6",
     "pydantic>=2.14.4",
     "python-ulid>=4.2.0",
+    "pyyaml>=6.0.4",
     "rapidfuzz>=3.14.7",
     "sqlalchemy>=2.1.10",
 ]
@@ -23,6 +24,7 @@ dev = [
     "ruff>=0.8",
     "mypy>=1.13",
     "import-linter>=2.1",
+    "types-pyyaml>=6.0.12.20261206",
 ]
 
 [tool.uv]
