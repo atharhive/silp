@@ -11,3 +11,7 @@ class TrustError(SilpError):
     def __init__(self, issues: list[str]) -> None:
         super().__init__("; ".join(issues))
         self.issues = issues
+
+
+class ProjectionError(SilpError):
+    """An event could not be applied to the projections (bad payload or missing row)."""
