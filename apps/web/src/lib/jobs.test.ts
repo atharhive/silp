@@ -57,7 +57,7 @@ describe("describeNow", () => {
         { id: "1", job_id: "j", task_id: "a", action: "issue_po", required_role: "project_manager", amount_inr: 1, status: "pending", step_index: 0, decided_by: null, amount_limited: false },
       ],
     });
-    expect(describeNow(j, []).headline).toBe("Waiting for project manager to approve issue po");
+    expect(describeNow(j, []).headline).toBe("Waiting for project manager to approve issue PO");
   });
   it("shows the question a person has to answer", () => {
     const now = describeNow(job([], { status: "needs_human" }), [ev("handoff_requested", { question: "Which brand?" })]);

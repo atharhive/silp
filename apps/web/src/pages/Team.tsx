@@ -228,7 +228,7 @@ function PolicyForm({ p }: { p: Policy }) {
           A purchase order up to the first limit needs a project manager. Up to the second it needs finance as well. Above that, an admin decides. Changes apply to the next approval, within seconds, with no restart.
         </p>
         {p.load_error && <p role="alert" className="text-sm text-warning">The saved policy file could not be read, so the last good one is in use: {p.load_error}</p>}
-        <div className="grid max-w-3xl gap-4 sm:grid-cols-3">
+        <div className="grid max-w-3xl gap-4 md:grid-cols-3">
           <Field label="Project manager limit (₹)" error={errors.project_manager} hint={value ? inr(value.pm) : undefined}>
             {(f) => <Input {...f} inputMode="numeric" className="num" value={draft.project_manager} onChange={(e) => setDraft({ ...draft, project_manager: e.target.value })} />}
           </Field>

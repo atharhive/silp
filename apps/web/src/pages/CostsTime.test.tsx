@@ -37,7 +37,7 @@ describe("Costs and performance", () => {
     expect(screen.getByText("1 failed")).toBeInTheDocument();
     expect(screen.getByText("Offline, free")).toBeInTheDocument();
     const skills = screen.getByRole("list", { name: "Spend by skill" });
-    expect(within(skills).getByText("Bom extractor")).toBeInTheDocument();
+    expect(within(skills).getByText("BOM extractor")).toBeInTheDocument();
     expect(within(screen.getByRole("list", { name: "Spend by job" })).getByText("Job 0AAAAA")).toBeInTheDocument();
     expect(within(screen.getByRole("table", { name: "Speed by model" })).getByText("ollama/q")).toBeInTheDocument();
   });

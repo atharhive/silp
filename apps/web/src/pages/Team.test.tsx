@@ -118,7 +118,7 @@ describe("Approval limits editor", () => {
     await userEvent.type(hours, "48");
     await userEvent.click(screen.getByRole("button", { name: "Save limits" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("escalation_hours must be 1-720");
-    expect(screen.getByText(/Always needs a person, whatever the amount: Send rfq, Issue po/)).toBeInTheDocument();
+    expect(screen.getByText(/Always needs a person, whatever the amount: Send RFQ, Issue PO/)).toBeInTheDocument();
   });
 
   it("warns when the saved policy file is unreadable", async () => {

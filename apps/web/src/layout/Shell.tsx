@@ -34,7 +34,7 @@ export function Shell() {
       </a>
       <aside className="sticky top-0 flex h-screen flex-col border-r border-line bg-surface">
         <div className="flex h-12 items-center gap-2 border-b border-line px-4">
-          <span aria-hidden className="size-2 rounded-full bg-accent" />
+          <span aria-hidden className="size-2 bg-accent" />
           <span className="hidden text-base font-medium text-fg lg:inline">Silp</span>
         </div>
         <nav aria-label="Main" className="flex-1 space-y-0.5 overflow-y-auto p-2 scroll-quiet">
@@ -110,8 +110,8 @@ function TopBar({ onSearch }: { onSearch: () => void }) {
         className="mx-auto flex h-8 w-full max-w-md items-center gap-2 rounded-md border border-line-strong px-2.5 text-sm text-fg-3 hover:bg-surface-2"
       >
         <Icon as={Search} />
-        <span className="hidden sm:inline">Search or jump to</span>
-        <span className="ml-auto hidden gap-1 sm:flex">
+        <span className="hidden md:inline">Search or jump to</span>
+        <span className="ml-auto hidden gap-1 md:flex">
           <Kbd>Ctrl</Kbd>
           <Kbd>K</Kbd>
         </span>
@@ -156,7 +156,7 @@ function TopBar({ onSearch }: { onSearch: () => void }) {
 
       <Dropdown.Root>
         <Dropdown.Trigger className="flex h-8 items-center gap-2 rounded-md px-2 text-sm text-fg hover:bg-surface-2">
-          <span className="hidden max-w-32 truncate sm:inline">{me?.name}</span>
+          <span className="hidden max-w-32 truncate md:inline">{me?.name}</span>
           <Icon as={ChevronDown} className="text-fg-3" />
         </Dropdown.Trigger>
         <Dropdown.Portal>

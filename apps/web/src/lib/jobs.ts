@@ -1,3 +1,4 @@
+import { plain } from "./format";
 import type { Job, SilpEvent, Task } from "./types";
 
 export interface Placed {
@@ -81,7 +82,7 @@ export function describeNow(job: Job, events: SilpEvent[]): Now {
   if (job.status === "awaiting_approval" || next) {
     return {
       tone: "warning",
-      headline: next ? `Waiting for ${next.required_role.replace(/_/g, " ")} to approve ${next.action.replace(/_/g, " ")}` : "Waiting for an approval",
+      headline: next ? `Waiting for ${plain(next.required_role)} to approve ${plain(next.action)}` : "Waiting for an approval",
     };
   }
   const handoff = [...events].reverse().find((e) => e.type === "handoff_requested");

@@ -68,7 +68,7 @@ describe("Overview", () => {
   it("shows what is waiting for me and the risk alerts in plain words", async () => {
     mockApi(routes());
     renderApp(<App />);
-    expect(await screen.findByText("Issue po")).toBeInTheDocument();
+    expect(await screen.findByText("Issue PO")).toBeInTheDocument();
     expect(screen.getByText("₹31,42,146")).toBeInTheDocument();
     expect(screen.getByText("2 lead-time risks (critical)")).toBeInTheDocument();
   });
@@ -77,7 +77,7 @@ describe("Overview", () => {
     mockApi(routes());
     renderApp(<App />);
     const list = await screen.findByRole("list", { name: "Recent activity" });
-    expect(within(list).getByText(/Approval needed: Issue po/)).toBeInTheDocument();
+    expect(within(list).getByText(/Approval needed: Issue PO/)).toBeInTheDocument();
   });
 
   it("follows the project switcher", async () => {

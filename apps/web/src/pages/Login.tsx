@@ -32,7 +32,7 @@ export function Login() {
     <main className="grid min-h-screen place-items-center px-4">
       <div className="w-full max-w-sm">
         <div className="mb-6 flex items-center gap-2">
-          <span aria-hidden className="size-2 rounded-full bg-accent" />
+          <span aria-hidden className="size-2 bg-accent" />
           <span className="text-lg font-medium text-fg">Silp</span>
         </div>
         <h1 className="text-xl text-fg">Sign in</h1>

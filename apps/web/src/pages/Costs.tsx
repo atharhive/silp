@@ -49,7 +49,7 @@ export function Costs() {
         <EmptyState title="No model calls yet">Spend and speed show up here once Silp has planned or run something.</EmptyState>
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
             <Tile label="Total spend" value={inr(c.total_inr)} note={`$${c.total_usd.toFixed(2)}`} />
             <Tile label="Model calls" value={String(c.calls)} note={c.failed_calls ? `${c.failed_calls} failed` : "none failed"} />
             <Tile label="Median response" value={ms(latency.p50)} />

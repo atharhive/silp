@@ -53,7 +53,7 @@ describe("Approvals inbox", () => {
   it("shows the amount, vendor, evidence and confidence behind a decision", async () => {
     mockApi(routes("project_manager", [approval(0, "project_manager")]));
     renderApp(<App />, { route: "/approvals" });
-    const card = await screen.findByRole("article", { name: "Issue po approval" });
+    const card = await screen.findByRole("article", { name: "Issue PO approval" });
     expect(within(card).getByText("₹31,42,146", { selector: "span.num" })).toBeInTheDocument();
     expect(await within(card).findByText("City Building Supply: ₹31,42,146")).toBeInTheDocument();
     expect(within(card).getByText("Landed total is ₹31,42,146")).toBeInTheDocument();

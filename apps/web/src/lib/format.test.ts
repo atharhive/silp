@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ago, groupIndian, humanize, inr, inrShort, ms, percent, shortId } from "./format";
+import { ago, plain, groupIndian, humanize, inr, inrShort, ms, percent, shortId } from "./format";
 
 describe("inr", () => {
   it("groups digits the Indian way", () => {
@@ -44,7 +44,7 @@ describe("small formatters", () => {
   });
   it("shortens ids and humanises names", () => {
     expect(shortId("01JOB00000000000000000000A")).toBe("00000A");
-    expect(humanize("send_rfq")).toBe("Send rfq");
+    expect(humanize("send_rfq")).toBe("Send RFQ");
     expect(humanize("task_status_changed")).toBe("Task status changed");
   });
   it("says how long ago, against a given clock", () => {
@@ -53,5 +53,14 @@ describe("small formatters", () => {
     expect(ago("2026-12-06T09:50:00Z", now)).toBe("10 min ago");
     expect(ago("2026-12-06T07:00:00Z", now)).toBe("3 h ago");
     expect(ago("2026-12-04T10:00:00Z", now)).toBe("2 d ago");
+  });
+});
+
+describe("acronyms", () => {
+  it("stay upper case in titles and in the middle of a sentence", () => {
+    expect(humanize("issue_po")).toBe("Issue PO");
+    expect(humanize("bom_extractor")).toBe("BOM extractor");
+    expect(plain("issue_po")).toBe("issue PO");
+    expect(plain("project_manager")).toBe("project manager");
   });
 });

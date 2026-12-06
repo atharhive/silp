@@ -80,8 +80,21 @@ export function ago(iso: string, now: Date = new Date()): string {
 /** Last six characters of an id, which is what people read out loud. */
 export const shortId = (id: string): string => id.slice(-6);
 
-/** "send_rfq" → "Send rfq"; keeps the sentence-case rule for machine names. */
+const ACRONYMS = new Set(["po", "rfq", "bom", "boq", "gst", "pdf", "csv", "xlsx", "api", "inr", "id", "sla"]);
+
+/** "send_rfq" → "Send RFQ"; sentence case for machine names, with acronyms kept upper. */
 export function humanize(name: string): string {
-  const text = name.replace(/[_.-]+/g, " ").trim();
+  const words = name.replace(/[_.-]+/g, " ").trim().split(/\s+/).map((w) => (ACRONYMS.has(w.toLowerCase()) ? w.toUpperCase() : w));
+  const text = words.join(" ");
   return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** "issue_po" → "issue PO": lower case for the middle of a sentence, acronyms kept upper. */
+export function plain(name: string): string {
+  return name
+    .replace(/[_.-]+/g, " ")
+    .trim()
+    .split(/\s+/)
+    .map((w) => (ACRONYMS.has(w.toLowerCase()) ? w.toUpperCase() : w.toLowerCase()))
+    .join(" ");
 }
