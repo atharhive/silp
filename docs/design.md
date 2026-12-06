@@ -72,3 +72,19 @@ that does not communicate state.
 
 Each page gets an unslop audit (see `docs/adr/0005-design-skills.md`); the report is saved in
 `docs/design/audits/` with what was found and what was fixed.
+
+Audits: [docs/design/audits/](design/audits/README.md), one file per page.
+
+## Checks that guard it
+
+| Check | Command | What it catches |
+|---|---|---|
+| Token lint | `pnpm lint` | a hex or `rgb()` colour, a default Tailwind palette class, an arbitrary radius |
+| Contrast | `pnpm test` (`tokens.test.ts`) | any text and background pair under 4.5:1, in both themes |
+| Unit tests | `pnpm test` | every page and component, with the API mocked |
+| Browser flows | `make web-e2e` | the real app against a seeded server in Chromium |
+| Visual baselines | `make web-e2e` | each page in light and dark against `apps/web/e2e/__snapshots__/` (Linux Chromium; times and ids are masked) |
+| Accessibility | `cd apps/web && pnpm a11y` (server running) | Lighthouse accessibility under 95 on any page, both themes |
+
+Refresh baselines after an intended visual change with
+`pnpm exec playwright test 1-visual --update-snapshots=all`, and look at the pictures.

@@ -51,16 +51,36 @@ is `429` with `Retry-After`. All errors are RFC 7807 `application/problem+json`.
 | `POST /documents` (multipart), `GET /artifacts/{id}` | Upload a CSV, XLSX or PDF (20 MB max); download |
 | `GET /approvals?mine=true`, `POST /approvals/{id}/decide` | The approval inbox and decisions |
 | `GET /skills`, `GET /skills/{name}`, `POST /skills/{name}/run` | Skills and their schemas; run one directly |
-| `GET /metrics/costs` | Model spend in USD and INR |
-| `POST /admin/users`, `POST /admin/telegram/link-code` | Admin only |
+| `GET /metrics/costs` | Spend per model, provider (cloud or offline), job, skill and day, plus latency percentiles |
+| `GET /overview`, `GET /clock` | Counts, approvals and alerts for the home screen; the clock and whether it is simulated |
+| `GET /audit?type=&actor=&job_id=&before_seq=`, `GET /audit.csv` | Newest-first event log (project-scoped) and its CSV export |
+| `GET /documents?project_id=`, `GET /artifacts/{id}/preview` | Versioned file list; table or PDF preview |
+| `GET /jobs/{id}/bids`, `GET /jobs/{id}/files/{artifact_id}` | Bid comparison and its XLSX |
+| `GET /admin/users`, `POST /admin/users`, `POST /admin/telegram/link-code` | Admin only |
+| `GET /admin/policies`, `PUT /admin/policies` | Approval limits and escalation time. Admin only; the worker picks a change up within seconds |
 | `POST /sim/clock` | Only when `SILP_SIM_MODE=true`; admin only |
 | `GET /healthz`, `GET /readyz` | No key needed |
 
 `POST /skills/{name}/run` refuses irreversible skills. The only way to cause one is to ask for
 it with `actions`, and then people decide.
 
-Not built yet: `PUT /admin/policies` and `POST /skills/{id}/decide`. They arrive with the web
-app (M7) and the Skill Forge (M8).
+Not built yet: `POST /skills/{id}/decide`, which arrives with the Skill Forge (M8).
+
+## Command Center (web)
+
+The React app is served at `/app/` when `SILP_WEB_DIR` points at its build:
+
+```sh
+make web-install && make web-build     # apps/web/dist
+SILP_WEB_DIR=apps/web/dist make api    # http://localhost:8000/app/
+```
+
+Sign in with an API key. `PYTHONPATH=packages:apps:examples uv run python -m silp_services seed-demo`
+loads a demo project that runs the sample BOQ and quotes through the real skills without a model,
+and stops at the purchase-order approval. `make web-e2e` runs the browser tests against a fresh
+seeded server; `cd apps/web && pnpm a11y` runs the Lighthouse accessibility audit (see
+[design.md](design.md)). For development, `make web-dev` serves the app with `/api` proxied to
+`127.0.0.1:8000`.
 
 ## MCP
 
@@ -97,6 +117,8 @@ it is refused with `403`.
 | `SILP_SIM_MODE`, `SILP_SIM_SPEED` | `false`, `1` | Simulated clock for demos (`1440` = a day a minute) |
 | `SILP_ALLOWED_HOSTS` | none | Public host names the `/mcp` endpoint accepts behind a proxy |
 | `SILP_RATE_LIMIT` | `120` | Requests a minute per key |
+| `SILP_POLICY_FILE` | `var/policy.yaml` | Approval limits edited in the app; the worker reloads it when it changes |
+| `SILP_WEB_DIR` | none | The built web app (`apps/web/dist`), served at `/app/` |
 | `SILP_TELEGRAM_MODE` | `polling` | `polling` or `webhook` |
 
 Email goes to a folder (`SILP_OUTBOX_DIR`) as one JSON file per message in this build. A real
