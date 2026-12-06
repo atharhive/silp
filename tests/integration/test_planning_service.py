@@ -262,3 +262,19 @@ async def test_planner_through_the_real_router_with_scripted_json(
     assert len(client.calls) == 2  # the router repaired the first reply before the planner saw it
     assert client.calls[0].model == "anthropic/claude-sonnet-5.5"
     assert result.usage.cost_usd == pytest.approx(0.02)
+
+
+async def test_an_unreachable_model_hands_the_job_to_a_person_instead_of_crashing(
+    sessions: async_sessionmaker[AsyncSession], tmp_path: Path
+) -> None:
+    from silp_core.errors import PermanentLLMError
+
+    rig = Rig(sessions, tmp_path, [EchoSkill("echo")])
+    await new_job(rig.store)
+    llm = FakeStructuredLLM([PermanentLLMError("no model is configured: set OPENROUTER_API_KEY")])
+    result = await service(rig, llm).plan_job(JOB)
+    assert result.status == "needs_human" and result.handoff is not None
+    assert "OPENROUTER_API_KEY" in result.handoff.question
+    assert (await job(sessions)).status == "needs_human"  # not stuck in 'created'
+    assert (await rig.events("handoff_requested"))[0].payload["options"]
+    assert await tasks(sessions) == {}
