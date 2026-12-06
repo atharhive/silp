@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 from test_runtime import ROOT, runtime
 
-from silp_db.models import Approval, Task
+from silp_db.models import Approval, Document, Task
 from silp_services.demo import seed_demo
 
 
@@ -27,6 +27,8 @@ async def test_the_demo_runs_the_pipeline_without_a_model_and_waits_for_the_po_a
             pending = (await s.scalars(select(Approval).where(Approval.status == "pending"))).all()
             assert {a.action for a in pending} == {"issue_po"}
             assert (await s.scalars(select(Task).where(Task.status == "failed"))).first() is None
+        async with rt.sessions() as s:
+            assert len((await s.scalars(select(Document))).all()) == 4  # the BOQ and three quotes
         assert len(list(rt.settings.outbox_dir.rglob("*"))) >= 3  # the RFQ mails went to the outbox
         with pytest.raises(RuntimeError, match="already there"):
             await seed_demo(rt)

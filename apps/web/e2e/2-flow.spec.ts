@@ -26,6 +26,15 @@ test("the job shows its plan, and a step shows its sources", async ({ page }) =>
   await page.getByRole("list", { name: "Job timeline" }).getByRole("listitem").first().click();
 });
 
+test("an uploaded spreadsheet previews as a table", async ({ page }) => {
+  await signIn(page);
+  await page.getByRole("link", { name: "Files" }).click();
+  await page.getByRole("table", { name: "Documents" }).getByText("boq.csv").click();
+  const preview = page.getByRole("table", { name: "File preview" });
+  await expect(preview).toBeVisible();
+  await expect(preview).toContainText("TMT");
+});
+
 test("the bid comparison recommends the only complete bid and downloads as a spreadsheet", async ({ page }) => {
   await signIn(page);
   await page.goto("/app/jobs");
@@ -44,7 +53,7 @@ test("the purchase order is approved in two steps, in order", async ({ page }) =
   await signIn(page);
   await page.getByRole("link", { name: /Approvals/ }).click();
   const first = page.getByRole("article").first();
-  await expect(first).toContainText("Issue po");
+  await expect(first).toContainText("Issue PO");
   await first.getByRole("button", { name: "Approve" }).click();
   // the project manager's step is decided; the finance step now waits on its own card
   await expect(page.getByRole("article").first()).not.toContainText("Waiting for the earlier step", { timeout: 15_000 });

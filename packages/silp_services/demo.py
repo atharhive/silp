@@ -5,6 +5,7 @@ No model is involved. The plan is scripted; every step runs the real skill on th
 It stops where a person has to act: the purchase order waits for approval.
 """
 
+import asyncio
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -86,12 +87,13 @@ async def seed_demo(rt: Runtime) -> dict[str, str]:
     admin = await rt.app.auth.authenticate(secret)
     project = await rt.app.create_project(admin, PROJECT_NAME, "Baner, Pune")
 
-    boq = await rt.app.artifacts.put(
-        "boq.csv", (SAMPLES / "boqs/office_block_boq.csv").read_bytes()
-    )
-    quote_docs = [
-        await rt.app.artifacts.put(f, (SAMPLES / "quotes" / f).read_bytes()) for *_, f in QUOTES
-    ]
+    async def upload(name: str, path: Path) -> str:
+        data = await asyncio.to_thread(path.read_bytes)
+        doc = await rt.app.upload_document(admin, project["id"], name, data)
+        return str(doc["id"])
+
+    boq = await upload("boq.csv", SAMPLES / "boqs/office_block_boq.csv")
+    quote_docs = [await upload(f, SAMPLES / "quotes" / f) for *_, f in QUOTES]
     job_id, trace = str(ULID()), str(ULID())
     for event in (
         NewEvent("job_created", admin.user_id, trace, {
