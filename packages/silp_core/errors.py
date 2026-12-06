@@ -57,3 +57,27 @@ class BudgetExceeded(SilpError):
 
 class OfflineViolation(SilpError):
     """Offline mode tried to reach a host that is not on the allowlist."""
+
+
+class AuthError(SilpError):
+    """Missing, unknown or revoked credentials (HTTP 401)."""
+
+
+class PermissionDenied(SilpError):
+    """The caller is known but not allowed to do this (HTTP 403)."""
+
+
+class NotFound(SilpError):
+    """The thing asked for does not exist, or the caller may not know it exists (HTTP 404)."""
+
+
+class Conflict(SilpError):
+    """The request is valid but clashes with the current state (HTTP 409)."""
+
+
+class InvalidRequest(SilpError):
+    """The request is malformed or breaks a rule such as a size limit (HTTP 400/413/422)."""
+
+    def __init__(self, message: str, *, status: int = 422) -> None:
+        super().__init__(message)
+        self.status = status

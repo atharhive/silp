@@ -62,7 +62,7 @@ def _add_tasks(session: AsyncSession, job: Job, tasks: list[dict[str, Any]], at:
                 type=t["type"],
                 skill=t["skill"],
                 description=t.get("description", ""),
-                status="pending",
+                status=t.get("status", "pending"),
                 deps_json=t.get("deps", []),
                 input_json=t.get("input", {}),
                 attempts=0,

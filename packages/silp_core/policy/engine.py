@@ -24,6 +24,7 @@ ACTION_ROLES: dict[str, frozenset[Role]] = {
     "view_project": frozenset(
         {"admin", "project_manager", "site_engineer", "finance", "viewer", "service"}
     ),
+    "run_skill": frozenset({"admin", "project_manager", "site_engineer", "service"}),
     "manage_users": frozenset({"admin"}),
     "pause_resume_agent": frozenset({"admin", "project_manager"}),
 }
