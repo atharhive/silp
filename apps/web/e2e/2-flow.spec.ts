@@ -94,3 +94,14 @@ test("the theme can be switched and is remembered", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
+
+test("an invented skill is reviewed, tested in the sandbox and approved", async ({ page }) => {
+  await signIn(page);
+  await page.goto("/app/inventions");
+  await page.getByText("bar_bending_weights").first().click();
+  await expect(page.getByText("No findings.")).toBeVisible();
+  await expect(page.getByText("3 of 3 passed")).toBeVisible();
+  await page.getByRole("button", { name: "Approve and activate" }).click();
+  await expect(page.getByText(/^Approved/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Approve and activate" })).toHaveCount(0);
+});
