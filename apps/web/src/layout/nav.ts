@@ -1,4 +1,4 @@
-import { Briefcase, FileText, LayoutDashboard, ScrollText, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Briefcase, FileText, LayoutDashboard, ScrollText, ShieldCheck, Users, type LucideIcon } from "lucide-react";
 import type { Role } from "@/lib/types";
 
 export interface NavItem {
@@ -17,6 +17,7 @@ export const NAV: NavItem[] = [
   { to: "/approvals", label: "Approvals", icon: ShieldCheck },
   { to: "/files", label: "Files", icon: FileText },
   { to: "/audit", label: "Audit log", icon: ScrollText },
+  { to: "/team", label: "Team and roles", icon: Users, roles: ["admin"] },
 ];
 
 export const navFor = (role: Role): NavItem[] => NAV.filter((n) => !n.roles || n.roles.includes(role));

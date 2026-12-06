@@ -12,6 +12,7 @@ import { JobDetail } from "@/pages/JobDetail";
 import { Jobs } from "@/pages/Jobs";
 import { Login } from "@/pages/Login";
 import { NotFound } from "@/pages/NotFound";
+import { Team } from "@/pages/Team";
 import { Overview } from "@/pages/Overview";
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
@@ -52,6 +53,7 @@ export function App() {
         <Route path="jobs/:id/bids" element={<Bids />} />
         <Route path="files" element={<Files />} />
         <Route path="audit" element={<Audit />} />
+        <Route path="team" element={<Team />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
