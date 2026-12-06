@@ -1,6 +1,8 @@
 """Shared test helpers: a stepping clock, event builders and ids."""
 
+import os
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -55,3 +57,18 @@ async def create_job(
     )
     await store.append(ev("plan_created", {"tasks": tasks}, job_id=JOB))
     await store.append(ev("job_status_changed", {"status": status}, job_id=JOB))
+
+
+SNAPSHOTS = Path(__file__).parent / "snapshots"
+
+
+def assert_snapshot(name: str, text: str) -> None:
+    """Compare `text` with tests/snapshots/<name>. UPDATE_SNAPSHOTS=1 rewrites the file."""
+    path = SNAPSHOTS / name
+    if os.environ.get("UPDATE_SNAPSHOTS"):
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    assert path.exists(), f"missing snapshot {name}; run with UPDATE_SNAPSHOTS=1"
+    assert text == path.read_text(encoding="utf-8"), (
+        f"{name} changed; review, then UPDATE_SNAPSHOTS=1"
+    )
