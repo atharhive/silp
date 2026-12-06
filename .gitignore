@@ -14,3 +14,4 @@ dist/
 *.sqlite-shm
 var/
 .claude/settings.local.json
+docs/video/out/

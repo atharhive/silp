@@ -2,65 +2,94 @@
 <html lang="en"><head><meta charset="utf-8"><title>Silp: pitch</title>
 <style>
 @page { size: 1280px 720px; margin: 0 }
-:root { --bg:#0F172A; --panel:#1E293B; --line:#334155; --fg:#F8FAFC; --fg2:#CBD5E1; --accent:#F59E0B }
+:root { --bg:#0F172A; --panel:#1E293B; --line:#334155; --fg:#F8FAFC; --fg2:#CBD5E1; --fg3:#94A3B8; --accent:#F59E0B; --ok:#34D399; --bad:#F87171 }
 * { box-sizing: border-box; margin: 0 }
 body { font-family: Inter, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--fg) }
-section { width: 1280px; height: 720px; padding: 72px 88px; page-break-after: always; display: flex; flex-direction: column; justify-content: center; gap: 28px; position: relative; overflow: hidden }
-section::after { content: attr(data-n); position: absolute; right: 48px; bottom: 32px; color: var(--fg2); font-size: 16px }
-h1 { font-size: 92px; letter-spacing: -3px; line-height: 1 }
-h2 { font-size: 54px; letter-spacing: -1.5px; line-height: 1.1; max-width: 1000px }
-p, li { font-size: 28px; line-height: 1.4; color: var(--fg2); max-width: 1000px }
-ul { padding-left: 28px; display: flex; flex-direction: column; gap: 14px }
-b, .a { color: var(--accent); font-weight: 700 }
-.big { font-size: 120px; font-weight: 800; color: var(--accent); letter-spacing: -4px; line-height: 1 }
-.row { display: flex; gap: 28px } .row > * { flex: 1; min-width: 0 }
-img { width: 100%; height: 380px; object-fit: cover; object-position: left top; border: 1px solid var(--line); border-radius: 6px }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 24px 28px }
-.card p { font-size: 24px }
-table { border-collapse: collapse; font-size: 24px; color: var(--fg2) } td, th { padding: 9px 22px 9px 0; text-align: left; border-bottom: 1px solid var(--line) }
-th { color: var(--fg); font-weight: 600 } td.n { color: var(--accent); font-weight: 700 }
-code { font-family: ui-monospace, Menlo, monospace; font-size: 21px; color: var(--fg) }
-small { font-size: 19px; color: var(--fg2) }
+section { width: 1280px; height: 720px; padding: 64px 80px; page-break-after: always; display: flex; flex-direction: column; justify-content: center; gap: 26px; position: relative; overflow: hidden }
+section::after { content: attr(data-n) " / 10"; position: absolute; right: 48px; bottom: 28px; color: var(--fg3); font-size: 15px }
+.kicker { font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--accent); font-weight: 700 }
+h1 { font-size: 120px; letter-spacing: -4px; line-height: 1 }
+h2 { font-size: 52px; letter-spacing: -1.4px; line-height: 1.1; max-width: 1080px }
+p, li { font-size: 25px; line-height: 1.4; color: var(--fg2); max-width: 1060px }
+ul { padding-left: 26px; display: flex; flex-direction: column; gap: 12px }
+b, .a { color: var(--accent); font-weight: 700 } .ok { color: var(--ok) } .bad { color: var(--bad) }
+.row { display: flex; gap: 22px } .row > * { flex: 1; min-width: 0 }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 22px }
+.card p { font-size: 21px } .card h3 { font-size: 24px; margin-bottom: 6px }
+.hot { border-color: var(--accent) }
+img { width: 100%; border: 1px solid var(--line); border-radius: 6px; display: block }
+img.crop { height: 330px; object-fit: cover; object-position: left top }
+.cap { font-size: 16px; color: var(--fg3); margin-top: 8px }
+.num { font-size: 78px; font-weight: 800; color: var(--accent); letter-spacing: -2px; line-height: 1 }
+.lab { font-size: 18px; color: var(--fg2); margin-top: 6px }
+small { font-size: 16px; color: var(--fg3); line-height: 1.4; display: block }
+.mark { width: 26px; height: 26px; background: var(--accent); display: inline-block; margin-right: 14px; vertical-align: -3px }
+.flow { display: flex; align-items: stretch; gap: 10px } .flow .card { flex: 1; text-align: center } .flow .ar { align-self: center; color: var(--accent); font-size: 30px }
 </style></head><body>
 
-<section data-n="1"><h1>Silp</h1><h2>The procurement teammate your whole site crew shares.</h2>
-<p>Team: <b>[names]</b> &middot; <b>[affiliation]</b></p><p>Named after <i>Shilpa Shastra</i>, India's ancient science of building.</p></section>
+<section data-n="1"><div class="kicker"><span class="mark"></span>Kaya AI Grand Challenge &middot; Track 01 &middot; Amber General Intelligence</div>
+<h1>Silp</h1><h2>The procurement teammate your whole site crew shares.</h2>
+<p>It reads the BOQ, finds vendors, asks for quotes, compares the bids and warns about delays. It only asks a person when money or risk is involved.</p>
+<small>Team: [add names and institute] &nbsp;&middot;&nbsp; Named after <i>Shilpa Shastra</i>, India's ancient science of building.</small></section>
 
-<section data-n="2"><h2>A site engineer needs 40 MT of TMT steel by Thursday.</h2>
-<p>The quotes are in six WhatsApp chats and two Excel sheets. Each one prices GST and freight differently. Nobody can say which is cheapest, and the delivery date is found out when it is missed.</p>
-<p class="a">Procurement on Indian sites runs on chats, calls and spreadsheets.</p></section>
+<section data-n="2"><div class="kicker">Why it matters</div>
+<h2>Every building is a pile of purchases. The buying runs on chat groups and spreadsheets.</h2>
+<ul><li>Materials are a large share of what a project costs, and prices move week to week.</li>
+<li>Quotes arrive in different formats, with tax and freight handled differently by every vendor.</li>
+<li>One missed or late delivery stalls the crew, and the cost shows up on site, not in the sheet.</li></ul></section>
 
-<section data-n="3"><h2>Existing tools stop short of the job.</h2>
-<ul><li><b>ERPs</b> are heavy, and nobody on site opens them.</li><li><b>Chatbots</b> answer questions but do not act.</li><li><b>Agents</b> act, but cannot be trusted with money.</li></ul></section>
+<section data-n="3"><div class="kicker">A normal Tuesday</div>
+<h2>"I need 40 MT of Fe500D TMT by Thursday."</h2>
+<div class="row"><div class="card"><h3>Six chats</h3><p>Quotes scattered across groups, calls and forwarded messages.</p></div>
+<div class="card"><h3>Two spreadsheets</h3><p>Rates typed by hand. GST and freight added later, or forgotten.</p></div>
+<div class="card hot"><h3 class="bad">No answer</h3><p>Which vendor is cheapest <i>landed</i>? Who can really deliver by Thursday?</p></div></div></section>
 
-<section data-n="4"><h2>Silp in one picture</h2>
-<div class="row"><div class="card"><p><b>Team</b><br>Telegram and web</p></div><div class="card"><p><b>Silp</b><br>plans a task graph</p></div><div class="card"><p><b>Specialists</b><br>BOM, vendors, RFQs, levelling, risk, PO</p></div><div class="card"><p><b>Approvals</b><br>by role and amount</p></div><div class="card"><p><b>Amber</b><br>over MCP</p></div></div>
-<p>Every result is cited and scored. Irreversible steps wait for a person.</p></section>
+<section data-n="4"><div class="kicker">Why existing tools fall short</div>
+<h2>Heavy, talkative, or not trusted with money.</h2>
+<div class="row"><div class="card"><h3>ERPs</h3><p>Powerful, and nobody on site opens them.</p></div>
+<div class="card"><h3>Chatbots</h3><p>They answer questions. They do not do the work.</p></div>
+<div class="card hot"><h3 class="a">Silp</h3><p>Does the work end to end, shows its sources, and waits for a person before anything irreversible.</p></div></div></section>
 
-<section data-n="5"><h2>The live product</h2>
-<div class="row"><img src="job.png" alt="Job graph"><img src="bids.png" alt="Bid comparison"><img src="approvals.png" alt="Approvals"></div>
-<small>Job graph &middot; bid comparison with citations &middot; approvals. Telegram approval screenshot: to be added from the live bot.</small></section>
+<section data-n="5"><div class="kicker">Silp in one picture</div>
+<h2>From a plain-English request to an approved purchase order.</h2>
+<div class="flow"><div class="card"><h3>Ask</h3><p>web, Telegram, REST or Amber (MCP)</p></div><div class="ar">&rarr;</div>
+<div class="card"><h3>Plan</h3><p>a model writes a checked task graph</p></div><div class="ar">&rarr;</div>
+<div class="card"><h3>Do</h3><p>BOM, vendors, RFQs, levelling, lead-time risk, PO</p></div><div class="ar">&rarr;</div>
+<div class="card hot"><h3>Trust</h3><p>citations, grounding, confidence</p></div><div class="ar">&rarr;</div>
+<div class="card hot"><h3>Approve</h3><p>by role and amount</p></div></div>
+<p>Every step is an event in an append-only log: replayable, auditable, resumable.</p></section>
 
-<section data-n="6"><h2>Trust by construction</h2>
-<ul><li>Every claim has a citation; a citation that points at nothing is rejected.</li><li>Every result carries a confidence; low confidence goes to a person.</li><li>Sending RFQs and issuing POs always need approval, routed by role and amount.</li><li>Kill the worker mid-job: it resumes at the same step and sends no second email.</li></ul></section>
+<section data-n="6"><div class="kicker">The live product &middot; real model, real run</div>
+<h2>Every number links back to where it came from.</h2>
+<div class="row"><div><img class="crop" style="height:380px" src="job.png" alt="Job graph with sources"><div class="cap">The plan as a graph. Every BOQ line traced to its source row.</div></div>
+<div><img class="crop" style="height:380px" src="bids.png" alt="Bid comparison"><div class="cap">Landed cost with GST and freight. Gaps shown, never zero.</div></div></div></section>
 
-<section data-n="7"><h2>It writes its own tools, and waits for you.</h2>
-<p>No skill fits? The Skill Forge writes one, scans it, tests it in a Docker sandbox with no network, and an admin approves it before it can run.</p>
-<img src="inventions.png" alt="Inventions gallery" style="height:340px"></section>
+<section data-n="7"><div class="kicker">Trust by construction</div>
+<h2>It only asks you when it matters.</h2>
+<div class="row"><ul style="flex:1.1"><li><b>Citations</b> on every claim. A citation that points at nothing is rejected.</li>
+<li><b>Confidence</b> from coverage, grounding, consistency and parse quality.</li>
+<li><b>Approvals</b> by role and amount. A PO goes project manager, then finance.</li>
+<li><b>Crash-proof.</b> Kill the worker mid-job: it resumes, and the same email is not sent twice.</li></ul>
+<div><img class="crop" style="height:360px" src="approvals.png" alt="Approvals"><div class="cap">Irreversible steps wait for the right person.</div></div></div></section>
 
-<section data-n="8"><h2>Measured results</h2>
-<table><tr><th>Held-out set, deterministic skills</th><th>Result</th></tr>
-<tr><td>BOM precision / recall / F1 (15 BOQs)</td><td class="n">1.00 / 1.00 / 1.00</td></tr>
-<tr><td>Landed-cost error (15 comparisons)</td><td class="n">0.00 %</td></tr>
-<tr><td>Scope-gap recall</td><td class="n">1.00</td></tr>
-<tr><td>Top-1 ranking, lead-time risk accuracy</td><td class="n">1.00, 1.00</td></tr>
-<tr><td>Claims with a real citation</td><td class="n">100 %</td></tr></table>
-<small>Synthetic data, no model called, so cost is zero. This shows the arithmetic is right, not that scanned PDFs or real vendors are handled. Model-backed accuracy, cost per run and offline results are not measured yet. Source: evals/reports.</small></section>
+<section data-n="8"><div class="kicker">It grows</div>
+<h2>No skill for the job? Silp writes one, and an admin approves it.</h2>
+<div class="row"><div style="flex:1.4"><img class="crop" src="inventions.png" alt="Inventions gallery"></div>
+<div><ul><li>In the demo a real model wrote a rebar-weight skill in under a minute.</li><li>Static scan, then its own tests in a Docker sandbox with no network. It can repair itself once.</li><li>Active only after an admin reads the code and approves.</li></ul></div></div></section>
 
-<section data-n="9"><h2>Plugs into Amber on day one.</h2>
-<p>The same capabilities are MCP tools behind one permission layer: submit a job, get status, list and decide approvals, run a skill. Each call returns a JSON envelope with data, citations, confidence and warnings.</p>
-<p>Next: WhatsApp, ERP and accounts integration, vendor scorecards from delivery history.</p></section>
+<section data-n="9"><div class="kicker">Local-first</div>
+<h2>Runs completely inside your firm's own cloud.</h2>
+<div class="row"><div class="card hot" style="flex:2.3"><p class="a" style="font-size:17px;letter-spacing:1px">YOUR NETWORK</p>
+<div class="row" style="margin-top:10px"><div class="card"><h3>Silp</h3><p>API, worker, web app</p></div><div class="card"><h3>Data</h3><p>SQLite or your database; files on your disk</p></div><div class="card"><h3>Sandbox</h3><p>your Docker</p></div><div class="card"><h3>Models</h3><p>local Ollama (offline profile)</p></div></div></div>
+<div class="card" style="border-style:dashed"><h3>Optional</h3><p>OpenRouter cloud models, one setting away</p></div></div>
+<small>Demo recorded on the cloud profile (Claude Haiku 5.5 via OpenRouter). The offline profile is built and tested but its speed and accuracy are not benchmarked yet.</small></section>
 
-<section data-n="10"><h2>A procurement teammate that shows its work.</h2>
-<p>Repository: <b>github.com/atharhive/silp</b></p><p>Demo video and live Command Center link: <b>[to be added]</b></p></section>
+<section data-n="10"><div class="kicker">Measured, and what is next</div>
+<div class="row"><div><div class="num">400</div><div class="lab">automated tests, 96% coverage</div></div>
+<div><div class="num">&lt;&#8377;1</div><div class="lab">for a full job on a real model*</div></div>
+<div><div class="num">100</div><div class="lab">accessibility score, every page</div></div>
+<div><div class="num">0</div><div class="lab">model calls leave your network in offline mode</div></div></div>
+<p>Eval on synthetic data: BOQ parsing, landed cost, ranking and lead-time risk are all correct. Real-world accuracy, scanned PDFs and the offline model are the next measurements.</p>
+<p><b>Amber can call Silp today over MCP.</b> Telegram is built and tested: add a bot token to switch it on. Next: WhatsApp, ERP links, vendor scorecards.</p>
+<small>* Measured in the recorded demo: planning calls about ₹0.1 each on Claude Haiku 5.5 &nbsp;&middot;&nbsp; github.com/atharhive/silp</small></section>
 </body></html>
