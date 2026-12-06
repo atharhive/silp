@@ -5,7 +5,10 @@ description = "Silp: an autonomous procurement teammate for construction sites."
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }
-dependencies = []
+dependencies = [
+    "pydantic>=2.14.4",
+    "rapidfuzz>=3.14.7",
+]
 
 [dependency-groups]
 dev = [
