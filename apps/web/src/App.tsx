@@ -4,6 +4,7 @@ import { useAuth } from "@/lib/auth";
 import { LiveProvider } from "@/lib/live";
 import { ProjectProvider } from "@/lib/project";
 import { Shell } from "@/layout/Shell";
+import { Approvals } from "@/pages/Approvals";
 import { JobDetail } from "@/pages/JobDetail";
 import { Jobs } from "@/pages/Jobs";
 import { Login } from "@/pages/Login";
@@ -43,6 +44,7 @@ export function App() {
       >
         <Route index element={<Overview />} />
         <Route path="jobs" element={<Jobs />} />
+        <Route path="approvals" element={<Approvals />} />
         <Route path="jobs/:id" element={<JobDetail />} />
         <Route path="*" element={<NotFound />} />
       </Route>

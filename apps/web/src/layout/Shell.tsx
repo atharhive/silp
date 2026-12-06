@@ -8,6 +8,7 @@ import { useAuth, useMe } from "@/lib/auth";
 import { humanize } from "@/lib/format";
 import { useLive } from "@/lib/live";
 import { useProject } from "@/lib/project";
+import { useOverview } from "@/lib/queries";
 import { useTheme } from "@/lib/theme";
 import { CommandPalette, usePaletteShortcut } from "./CommandPalette";
 import { navFor } from "./nav";
@@ -20,6 +21,7 @@ const MENU_ITEM =
 export function Shell() {
   const me = useMe();
   const [palette, setPalette] = useState(false);
+  const waiting = useOverview().data?.approvals_mine.length ?? 0;
   usePaletteShortcut(useCallback(() => setPalette((o) => !o), []));
   return (
     <div className="grid min-h-screen grid-cols-[3.5rem_minmax(0,1fr)] lg:grid-cols-[15rem_minmax(0,1fr)]">
@@ -50,6 +52,14 @@ export function Shell() {
             >
               <Icon as={n.icon} />
               <span className="hidden lg:inline">{n.label}</span>
+              {n.to === "/approvals" && waiting > 0 && (
+                <span
+                  aria-label={`${waiting} waiting for you`}
+                  className="num ml-auto hidden h-5 min-w-5 items-center justify-center rounded-md bg-accent px-1 text-xs text-accent-fg lg:inline-flex"
+                >
+                  {waiting}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
