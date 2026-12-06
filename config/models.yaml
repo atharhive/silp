@@ -1,0 +1,31 @@
+# Model routing (ADR 0003). Pick a profile with SILP_MODEL_PROFILE=cloud|offline.
+
+# Rupees per US dollar, used to report cost in INR. Placeholder: set to the current rate.
+fx_inr_per_usd: 85.0
+
+providers:
+  openrouter:
+    base_url: https://openrouter.ai/api/v1
+    api_key_env: OPENROUTER_API_KEY
+    local: false
+    reports_cost: true     # asks OpenRouter to include the real cost of each call
+  ollama:
+    base_url: http://localhost:11434/v1
+    api_key_env: null
+    local: true
+    reports_cost: false
+
+profiles:
+  cloud:
+    planner:   { provider: openrouter, model: anthropic/claude-sonnet-5.5 }
+    extractor: { provider: openrouter, model: anthropic/claude-haiku-5.5 }
+    forge:     { provider: openrouter, model: anthropic/claude-sonnet-5.5 }
+  offline:
+    planner:   { provider: ollama, model: "qwen2.5:14b-instruct" }
+    extractor: { provider: ollama, model: "qwen2.5:7b-instruct" }
+    forge:     { provider: ollama, model: "qwen2.5-coder:14b" }
+
+# Spending caps in USD. Reaching one pauses the job and notifies an admin.
+budgets:
+  per_task_usd: 0.50
+  per_job_usd: 2.00
