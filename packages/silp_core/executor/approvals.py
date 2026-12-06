@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 from datetime import timedelta
-from typing import cast
+from typing import Any, cast
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -11,8 +11,8 @@ from ulid import ULID
 from silp_core.clock import Clock
 from silp_core.errors import SilpError
 from silp_core.events import EventStore, NewEvent
-from silp_core.policy import Actor, ApprovalStep, Deny, PolicyEngine, Role
-from silp_db.models import Approval
+from silp_core.policy import Actor, ApprovalStep, Deny, PolicyEngine, RequireApproval, Role
+from silp_db.models import Approval, Task
 
 
 class ApprovalError(SilpError):
@@ -105,6 +105,54 @@ class ApprovalService:
             await self._reject(approval, siblings, actor)
         elif all(s.status == "approved" or s.id == approval.id for s in siblings):
             await self._resume(approval)
+
+    async def open(self, task_id: str, action: str, context: dict[str, Any]) -> list[str]:
+        """Open the approval steps for a task that wants an irreversible action.
+
+        Used by interfaces (MCP, API) that ask for an action. The task must already be parked
+        (awaiting_approval) so no worker can claim it; nothing runs until humans approve.
+        Idempotent per task and action.
+        """
+        async with self._sessions() as session:
+            task = await session.get(Task, task_id)
+            if task is None:
+                raise ApprovalError(f"task {task_id} not found")
+            existing = (
+                await session.scalars(
+                    select(Approval).where(Approval.task_id == task_id, Approval.action == action)
+                )
+            ).all()
+        if existing:
+            return [a.id for a in sorted(existing, key=lambda a: a.step_index)]
+        decision = self._policy.check(Actor("executor", "service"), action, context)
+        if isinstance(decision, Deny):
+            raise PolicyDenied(decision.reason)
+        if not isinstance(decision, RequireApproval):
+            return []
+        ids: list[str] = []
+        for index, step in enumerate(decision.steps):
+            approval_id = new_approval_id()
+            ids.append(approval_id)
+            await self._store.append(
+                NewEvent(
+                    "approval_requested",
+                    "approvals",
+                    approval_id,
+                    {
+                        "approval_id": approval_id,
+                        "task_id": task_id,
+                        "step_index": index,
+                        "amount_limited": step.amount_limited,
+                        "action": action,
+                        "amount_inr": context.get("amount_inr"),
+                        "required_role": step.role,
+                        "summary": decision.reason,
+                    },
+                    task.job_id,
+                    task_id,
+                )
+            )
+        return ids
 
     async def escalate_overdue(self, hours: int) -> int:
         """Hand approvals pending longer than `hours` (simulated) to an admin (FR-23)."""
