@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from typing import Protocol
 
+from silp_core.events.types import StoredEvent
+
 
 @dataclass(frozen=True)
 class Artifact:
@@ -55,4 +57,14 @@ class VendorHistory(Protocol):
 
     async def has_history(self, vendor_id: str) -> bool:
         """True only when the vendor is known; unknown means first-time."""
+        ...
+
+
+class EventReader(Protocol):
+    """Reads a job's events (the event store implements this)."""
+
+    async def read(
+        self, *, job_id: str | None = None, after_seq: int = 0, limit: int | None = None
+    ) -> list[StoredEvent]:
+        """Events in order."""
         ...
