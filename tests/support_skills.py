@@ -143,3 +143,23 @@ class ReadsUpstreamSkill(_Base):
         self.calls += 1
         seen = [e.data["value"] for e in ctx.upstream_from("producer")]
         return self.ok(",".join(seen) or "none")
+
+
+class CannedSkill(_Base):
+    """Returns fixed, cited data under a chosen skill name (stands in for upstream skills)."""
+
+    def __init__(self, name: str, data: dict[str, Any]) -> None:
+        super().__init__(name)
+        self.data = data
+
+    async def run(self, ctx: SkillContext, inp: BaseModel) -> SilpEnvelope:
+        self.calls += 1
+        first = next(iter(self.data))
+        claim = Claim(id="c1", path=f"$.{first}", text="canned", citation_ids=["s1"])
+        return make_envelope(
+            skill=self.name,
+            data=self.data,
+            claims=[claim],
+            citations=[make_citation()],
+            confidence=0.9,
+        )

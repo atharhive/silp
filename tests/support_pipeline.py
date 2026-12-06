@@ -76,3 +76,20 @@ def vendor(vendor_id: str, name: str, email: str | None = "v@example.test") -> d
         "vendor_id": vendor_id, "name": name, "email": email,
         "evidence": [{"snippet": f"{name}, Pune. GSTIN listed.", "url": None}],
     }  # fmt: skip
+
+
+def leveler_env(
+    winner: str, totals: dict[str, float], lines: Sequence[str] = ("L1",)
+) -> SilpEnvelope:
+    """A bid_leveler envelope recommending `winner`; every vendor in `totals` priced every line."""
+    rows = [
+        {"line_id": line, "per_vendor": {
+            v: {"landed_unit_cost": t / len(lines) / 10, "landed_total": t / len(lines), "gaps": []}
+            for v, t in totals.items()}}
+        for line in lines
+    ]  # fmt: skip
+    recommendation = {"vendor_id": winner, "rationale": "x", "confidence": 0.9}
+    cmp = {"rows": rows, "totals": totals, "recommendation": recommendation}
+    return make_envelope(
+        skill="bid_leveler", data={"comparison": cmp}, claims=[], citations=[], confidence=0.9
+    )
