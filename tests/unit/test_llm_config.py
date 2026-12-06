@@ -13,7 +13,7 @@ CONFIG = Path(__file__).resolve().parents[2] / "config/models.yaml"
 
 def test_default_config_loads_with_expected_profiles() -> None:
     cfg = load_models_config(CONFIG)
-    assert set(cfg.profiles) == {"cloud", "offline"}
+    assert set(cfg.profiles) == {"cloud", "cloud-lite", "offline"}
     assert cfg.profiles["cloud"]["planner"].model == "anthropic/claude-sonnet-5.5"
     assert cfg.providers["ollama"].local and not cfg.providers["openrouter"].local
 

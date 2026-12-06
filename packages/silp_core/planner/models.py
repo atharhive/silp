@@ -1,11 +1,12 @@
 """Plan data: what the LLM drafts, and the checks that make a draft a valid task graph (FR-02)."""
 
+import json
 from collections import deque
 from collections.abc import Collection
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, WithJsonSchema
 
 from silp_schemas import Handoff, Usage
 
@@ -23,6 +24,27 @@ TaskType = Literal[
 ]
 
 
+def _from_json_text(value: Any) -> Any:
+    return json.loads(value or "{}") if isinstance(value, str) else value
+
+
+# Strict structured output cannot express a free-form object (it becomes `{}` only), so the model
+# is shown a string holding JSON and we parse it. Found in a live run: the model sent `{}` for
+# every task input until this was changed.
+JsonObject = Annotated[
+    dict[str, Any],
+    BeforeValidator(_from_json_text),
+    WithJsonSchema(
+        {
+            "type": "string",
+            "description": (
+                'A JSON object as text, for example {"project_id": "01ABC"}. Use "{}" for none.'
+            ),
+        }
+    ),
+]
+
+
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -35,14 +57,14 @@ class PlannedTask(_Strict):
     skill: str
     description: str
     deps: list[str] = Field(default_factory=list)
-    input: dict[str, Any] = Field(default_factory=dict)
+    input: JsonObject = Field(default_factory=dict)
 
 
 class SkillGap(_Strict):
     """Work the plan needs that no registered skill can do (FR-26)."""
 
     description: str
-    example_input: dict[str, Any] = Field(default_factory=dict)
+    example_input: JsonObject = Field(default_factory=dict)
     expected_output: str = ""
 
 
