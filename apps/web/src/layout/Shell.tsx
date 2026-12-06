@@ -8,7 +8,7 @@ import { useAuth, useMe } from "@/lib/auth";
 import { humanize } from "@/lib/format";
 import { useLive } from "@/lib/live";
 import { useProject } from "@/lib/project";
-import { useOverview } from "@/lib/queries";
+import { useClock, useOverview } from "@/lib/queries";
 import { useTheme } from "@/lib/theme";
 import { CommandPalette, usePaletteShortcut } from "./CommandPalette";
 import { navFor } from "./nav";
@@ -21,6 +21,7 @@ const MENU_ITEM =
 export function Shell() {
   const me = useMe();
   const [palette, setPalette] = useState(false);
+  const simMode = useClock().data?.sim_mode ?? false;
   const waiting = useOverview().data?.approvals_mine.length ?? 0;
   usePaletteShortcut(useCallback(() => setPalette((o) => !o), []));
   return (
@@ -37,7 +38,7 @@ export function Shell() {
           <span className="hidden text-base font-medium text-fg lg:inline">Silp</span>
         </div>
         <nav aria-label="Main" className="flex-1 space-y-0.5 overflow-y-auto p-2 scroll-quiet">
-          {navFor(me.role).map((n) => (
+          {navFor(me.role, simMode).map((n) => (
             <NavLink
               key={n.to}
               to={n.to}
