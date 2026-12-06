@@ -53,27 +53,52 @@ async def _job_status_changed(session: AsyncSession, event: StoredEvent) -> None
     job.updated_at = event.ts_sim
 
 
-async def _plan_created(session: AsyncSession, event: StoredEvent) -> None:
-    job = await session.get(Job, _job_id(event))
-    if job is None:
-        raise ProjectionError(f"job {event.job_id} not found (seq {event.seq})")
-    job.plan_version += 1
-    job.updated_at = event.ts_sim
-    for t in event.payload["tasks"]:
+def _add_tasks(session: AsyncSession, job: Job, tasks: list[dict[str, Any]], at: datetime) -> None:
+    for t in tasks:
         session.add(
             Task(
                 id=t["id"],
                 job_id=job.id,
                 type=t["type"],
                 skill=t["skill"],
+                description=t.get("description", ""),
                 status="pending",
                 deps_json=t.get("deps", []),
                 input_json=t.get("input", {}),
                 attempts=0,
-                created_at=event.ts_sim,
-                updated_at=event.ts_sim,
+                created_at=at,
+                updated_at=at,
             )
         )
+
+
+async def _plan_created(session: AsyncSession, event: StoredEvent) -> None:
+    job = await session.get(Job, _job_id(event))
+    if job is None:
+        raise ProjectionError(f"job {event.job_id} not found (seq {event.seq})")
+    job.plan_version += 1
+    job.updated_at = event.ts_sim
+    _add_tasks(session, job, event.payload["tasks"], event.ts_sim)
+
+
+# Tasks a revised plan may drop. Running and finished tasks are left alone.
+SUPERSEDABLE = ("pending", "waiting", "awaiting_approval", "needs_human", "failed")
+
+
+async def _plan_revised(session: AsyncSession, event: StoredEvent) -> None:
+    """Cancel superseded tasks and add the revised ones (FR-09)."""
+    job = await session.get(Job, _job_id(event))
+    if job is None:
+        raise ProjectionError(f"job {event.job_id} not found (seq {event.seq})")
+    for task_id in event.payload.get("cancel", []):
+        task = await session.get(Task, task_id)
+        if task is not None and task.status in SUPERSEDABLE:
+            task.status = "cancelled"
+            task.updated_at = event.ts_sim
+            _clear_lease(task)
+    job.plan_version += 1
+    job.updated_at = event.ts_sim
+    _add_tasks(session, job, event.payload.get("tasks", []), event.ts_sim)
 
 
 async def _get_task(session: AsyncSession, task_id: str, event: StoredEvent) -> Task:
@@ -180,6 +205,7 @@ HANDLERS: dict[str, Handler] = {
     "job_created": _job_created,
     "job_status_changed": _job_status_changed,
     "plan_created": _plan_created,
+    "plan_revised": _plan_revised,
     "task_status_changed": _task_status_changed,
     "task_leased": _task_leased,
     "task_lease_expired": _task_lease_expired,

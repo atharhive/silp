@@ -47,6 +47,7 @@ class Rig:
             self.registry.register(skill)
         self.mail = FileMail(tmp_path / "outbox")
         self.config = ExecutorConfig(**config)
+        self.hook: Any = None
         self.executor = self.new_executor("w1")
 
     def new_executor(self, worker: str) -> Executor:
@@ -59,6 +60,7 @@ class Rig:
             mail=self.mail,
             worker_id=worker,
             config=self.config,
+            on_task_failed=self.hook,
         )
 
     async def drain(self, executor: Executor | None = None, limit: int = 30) -> int:

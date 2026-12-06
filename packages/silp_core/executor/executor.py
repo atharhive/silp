@@ -8,6 +8,7 @@ import asyncio
 import contextlib
 import hashlib
 import json
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
@@ -36,6 +37,9 @@ from silp_core.trust import DEFAULT_THRESHOLD, apply_handoff_policy, enforce_cit
 from silp_db.models import Approval, Job, Task
 
 EXECUTOR_ACTOR = Actor("executor", "service")
+
+# Called when a task fails for good. Return True if the plan was revised and the job goes on.
+FailureHook = Callable[[str, str, str], Awaitable[bool]]
 
 
 @dataclass(frozen=True)
@@ -73,6 +77,7 @@ class Executor:
         mail: MailAdapter,
         worker_id: str,
         config: ExecutorConfig | None = None,
+        on_task_failed: FailureHook | None = None,
     ) -> None:
         self._store = store
         self._sessions = sessions
@@ -82,6 +87,7 @@ class Executor:
         self._mail = mail
         self._worker = worker_id
         self._cfg = config or ExecutorConfig()
+        self._on_failed = on_task_failed
         self.scheduler = Scheduler(store, sessions, clock)
 
     # ---- loop -----------------------------------------------------------------------------
@@ -361,6 +367,8 @@ class Executor:
     async def _fail(self, task: Task, trace: str, error: str) -> None:
         await self._append("task_failed", task, {"error": error}, trace)
         await self._set_status(task, trace, "failed")
+        if self._on_failed is not None and await self._on_failed(task.job_id, task.id, error):
+            return  # the plan was revised; the job carries on
         await self._finalise_job(task.job_id, trace, failed=True)
 
     async def _finalise_job(self, job_id: str, trace: str, failed: bool = False) -> None:
@@ -373,7 +381,7 @@ class Executor:
             return
         if failed:
             new_status = "failed"
-        elif all(s == "done" for s in statuses):
+        elif all(s in ("done", "cancelled") for s in statuses) and "done" in statuses:
             new_status = "done"
         else:
             return

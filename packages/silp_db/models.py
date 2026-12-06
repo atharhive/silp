@@ -110,6 +110,7 @@ class Task(TimestampMixin, Base):
     job_id: Mapped[str] = mapped_column(ForeignKey("jobs.id"), index=True)
     type: Mapped[str] = mapped_column(String(64))
     skill: Mapped[str] = mapped_column(String(64))
+    description: Mapped[str] = mapped_column(Text, default="")
     status: Mapped[str] = mapped_column(String(32))
     deps_json: Mapped[list[Any]] = mapped_column(JSON, default=list)
     input_json: Mapped[dict[str, Any]] = mapped_column(JSON, default=dict)

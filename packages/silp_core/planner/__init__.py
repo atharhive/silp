@@ -15,6 +15,7 @@ from silp_core.planner.planner import (
     ProjectContext,
     ReplanContext,
 )
+from silp_core.planner.service import PlanEditError, PlanningService
 
 __all__ = [
     "DoneTask",
