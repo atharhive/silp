@@ -55,6 +55,13 @@ describe("signing in", () => {
 });
 
 describe("the shell", () => {
+  it("shows the current role without allowing self-promotion", async () => {
+    mockApi(base);
+    renderApp(<App />);
+    expect(await screen.findByTitle("Your role")).toHaveTextContent("Project manager");
+    expect(screen.queryByRole("combobox", { name: "Role for Priya" })).not.toBeInTheDocument();
+  });
+
   it("shows the project switcher, navigation and search", async () => {
     mockApi(base);
     renderApp(<App />);

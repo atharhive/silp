@@ -36,6 +36,12 @@ export function Shell() {
         <div className="flex h-12 items-center gap-2 border-b border-line px-4">
           <span aria-hidden className="size-2 bg-accent" />
           <span className="hidden text-base font-medium text-fg lg:inline">Silp</span>
+          <span
+            className="ml-auto hidden items-center rounded-md border border-line px-1.5 py-0.5 text-xs text-fg-2 lg:inline-flex"
+            title="Your role"
+          >
+            {humanize(me.role)}
+          </span>
         </div>
         <nav aria-label="Main" className="flex-1 space-y-0.5 overflow-y-auto p-2 scroll-quiet">
           {navFor(me.role, simMode).map((n) => (
