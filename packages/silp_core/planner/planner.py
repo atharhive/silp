@@ -125,7 +125,7 @@ class Planner:
                 return self._give_up(usage, attempt, exc.issues)
             usage = _sum_usage(usage, answer.usage)
             draft = wire_needs(answer.value, needs)
-            issues = find_graph_issues(draft, known, existing) or self._input_issues(draft)
+            issues = find_graph_issues(draft, known, existing) or self._input_issues(draft, project)
             if not issues:
                 return PlanResult(
                     status="ok",
@@ -172,10 +172,18 @@ class Planner:
             {"role": "user", "content": f"<job>\n{safe_text}\n</job>"},
         ]
 
-    def _input_issues(self, draft: PlanDraft) -> list[str]:
+    def _input_issues(self, draft: PlanDraft, project: ProjectContext) -> list[str]:
         """A task its skill would refuse is sent back to the model now, not at run time."""
         issues = []
+        files = {d.id: d.filename for d in project.documents}
         for task in draft.tasks:
+            doc = task.input.get("document_id")
+            if files and isinstance(doc, str) and doc not in files:
+                # a model can miscopy a long id; it would only fail later as "file not found"
+                known = ", ".join(f"{i} ({n})" for i, n in files.items())
+                issues.append(
+                    f"task {task.key}: document_id {doc!r} is not a file here; use one of {known}"
+                )
             skill = self._registry.get(task.skill)
             clean = {k: v for k, v in task.input.items() if k not in STRIPPED_INPUT_KEYS}
             try:

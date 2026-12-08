@@ -86,6 +86,20 @@ async def test_invalid_graph_is_repaired_with_the_problems_fed_back() -> None:  
     assert result.usage.cost_usd == pytest.approx(0.02)  # both attempts are billed
 
 
+async def test_a_miscopied_document_id_is_sent_back_with_the_real_ids() -> None:
+    # a real model dropped two characters from a 26-character id; it would fail later as not found
+    project = ProjectContext(
+        "Block A", "Pune", None, "P1", (DocRef("01DOCS2REAL", "boq.csv", "csv"),)
+    )
+    typo = PlanDraft(tasks=[task("t1", document_id="01DOCREAL")])
+    fixed = PlanDraft(tasks=[task("t1", document_id="01DOCS2REAL")])
+    llm = FakeStructuredLLM([typo, fixed])
+    result = await planner(llm).plan("read the BOQ", project, CTX)
+    assert result.status == "ok" and result.attempts == 2
+    feedback = llm.calls[1][-1]["content"]
+    assert "'01DOCREAL' is not a file here" in feedback and "01DOCS2REAL (boq.csv)" in feedback
+
+
 async def test_three_invalid_plans_hand_off_to_a_human_and_stop() -> None:  # T-PLAN-02
     bad = PlanDraft(tasks=[task("a", skill="wizard")])
     llm = FakeStructuredLLM([bad, bad, bad])
