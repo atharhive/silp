@@ -54,6 +54,11 @@ class DraftPo:
     """Turns the levelled recommendation into a PO draft."""
 
     name = "draft_po"
+    needs = (
+        "bid_leveler",
+        "bom_extractor",
+        "parse_quote",
+    )  # skills whose results it reads; the planner wires them in
     version = "1.0.0"
     description = "Draft a purchase order for the recommended vendor from the levelled comparison."
     input_model = DraftPoInput
@@ -142,6 +147,7 @@ class IssuePo:
     """Emails the PO to the vendor. Needs approval; amount and vendor status come from the draft."""
 
     name = "issue_po"
+    needs = ("draft_po",)  # skills whose results it reads; the planner wires them in
     version = "1.0.0"
     description = "Issue the approved purchase order to the vendor."
     input_model = IssuePoInput
@@ -263,6 +269,10 @@ class CheckDelays:
     """Daily check: any PO past its (latest) ETA and not delivered is flagged."""
 
     name = "check_delays"
+    needs = (
+        "issue_po",
+        "update_delivery",
+    )  # skills whose results it reads; the planner wires them in
     version = "1.0.0"
     description = "Flag purchase orders that are past their expected delivery date."
     input_model = CheckDelaysInput

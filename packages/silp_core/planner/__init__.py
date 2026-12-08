@@ -7,6 +7,7 @@ from silp_core.planner.models import (
     PlanTask,
     SkillGap,
     find_graph_issues,
+    wire_needs,
 )
 from silp_core.planner.planner import (
     DocRef,
@@ -33,4 +34,5 @@ __all__ = [
     "ReplanContext",
     "SkillGap",
     "find_graph_issues",
+    "wire_needs",
 ]

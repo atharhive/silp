@@ -1,6 +1,6 @@
 """Graph validation: T-PLAN-01 (valid DAG: no cycles, all deps exist)."""
 
-from silp_core.planner import PlanDraft, PlannedTask, SkillGap, find_graph_issues
+from silp_core.planner import PlanDraft, PlannedTask, SkillGap, find_graph_issues, wire_needs
 
 SKILLS = {"bom_extractor", "vendor_discovery"}
 
@@ -43,3 +43,27 @@ def test_empty_plan_is_invalid_but_a_gaps_only_plan_is_allowed() -> None:
 def test_dependencies_on_existing_finished_tasks_are_allowed_when_replanning() -> None:
     assert issues(task("a", ["01DONE"]), existing={"01DONE"}) == []
     assert issues(task("a", ["01DONE"])) != []
+
+
+NEEDS = {"parse_quote": ("bom_extractor",), "bid_leveler": ("parse_quote",)}
+
+
+def wired(*tasks: PlannedTask) -> dict[str, list[str]]:
+    return {t.key: t.deps for t in wire_needs(PlanDraft(tasks=list(tasks)), NEEDS).tasks}
+
+
+def test_quote_parsers_are_wired_to_the_bom_the_model_forgot() -> None:
+    # what a real model planned: three parsers in parallel with the BOM, none depending on it
+    out = wired(
+        task("bom"),
+        task("q1", skill="parse_quote"),
+        task("q2", skill="parse_quote"),
+        task("level", ["q1"], skill="bid_leveler"),
+    )
+    assert out == {"bom": [], "q1": ["bom"], "q2": ["bom"], "level": ["q1", "q2"]}
+
+
+def test_wiring_never_closes_a_cycle_or_invents_tasks() -> None:
+    # the BOM oddly depends on the parser: adding parser -> BOM would be a cycle, so it is left
+    assert wired(task("bom", ["q"]), task("q", skill="parse_quote")) == {"bom": ["q"], "q": []}
+    assert wired(task("q", skill="parse_quote")) == {"q": []}  # no BOM in the plan: nothing to wire

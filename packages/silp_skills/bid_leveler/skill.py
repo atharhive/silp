@@ -50,6 +50,7 @@ class BidLeveler:
     """Compares vendors line by line on landed cost and recommends one."""
 
     name = "bid_leveler"
+    needs = ("parse_quote",)  # skills whose results it reads; the planner wires them in
     version = "1.0.0"
     description = (
         "Compare vendor quotes on landed cost (GST and freight included) and recommend one."

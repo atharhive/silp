@@ -33,6 +33,7 @@ class LeadTimeRiskSkill:
     """slack >= 7 days low, 3-6 medium, 0-2 high, < 0 critical."""
 
     name = "leadtime_risk"
+    needs = ("parse_quote",)  # skills whose results it reads; the planner wires them in
     version = "1.0.0"
     description = "Check each quoted lead time against the date the material is needed on site."
     input_model = LeadTimeInput

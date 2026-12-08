@@ -87,6 +87,7 @@ class ParseQuote:
     """Deterministic: rows are matched to BOQ lines by line id or by close description."""
 
     name = "parse_quote"
+    needs = ("bom_extractor",)  # skills whose results it reads; the planner wires them in
     version = "1.0.0"
     description = (
         "Parse a vendor's quote file into unit prices, GST, freight and lead times per line."

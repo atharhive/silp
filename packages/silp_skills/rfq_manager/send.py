@@ -27,6 +27,7 @@ class SendRfq:
     """Sends each drafted email; the idempotency key is per vendor, so retries never double-send."""
 
     name = "send_rfq"
+    needs = ("draft_rfq",)  # skills whose results it reads; the planner wires them in
     version = "1.0.0"
     description = "Send the approved RFQ emails to vendors."
     input_model = SendRfqInput

@@ -16,6 +16,7 @@ from silp_core.planner.models import (
     PlanTask,
     TaskType,
     find_graph_issues,
+    wire_needs,
 )
 from silp_core.skills import SkillRegistry
 from silp_prompts import render
@@ -112,6 +113,7 @@ class Planner:
         self, job_text: str, project: ProjectContext, ctx: CallContext, replan: ReplanContext | None
     ) -> PlanResult:
         known = {s.name for s in self._registry}
+        needs = {s.name: getattr(s, "needs", ()) for s in self._registry}
         existing = {t.id for t in replan.done} if replan else set()
         messages = self._messages(job_text, project, replan)
         usage = Usage()
@@ -122,14 +124,13 @@ class Planner:
             except StructuredOutputError as exc:
                 return self._give_up(usage, attempt, exc.issues)
             usage = _sum_usage(usage, answer.usage)
-            issues = find_graph_issues(answer.value, known, existing) or self._input_issues(
-                answer.value
-            )
+            draft = wire_needs(answer.value, needs)
+            issues = find_graph_issues(draft, known, existing) or self._input_issues(draft)
             if not issues:
                 return PlanResult(
                     status="ok",
-                    tasks=tuple(self._build(t) for t in answer.value.tasks),
-                    gaps=tuple(answer.value.skill_gaps),
+                    tasks=tuple(self._build(t) for t in draft.tasks),
+                    gaps=tuple(draft.skill_gaps),
                     usage=usage,
                     attempts=attempt,
                 )

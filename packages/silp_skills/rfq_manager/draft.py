@@ -45,6 +45,10 @@ class DraftRfq:
     """Drafts, and never sends. Sending is a separate, approved step."""
 
     name = "draft_rfq"
+    needs = (
+        "bom_extractor",
+        "vendor_discovery",
+    )  # skills whose results it reads; the planner wires them in
     version = "1.0.0"
     description = (
         "Draft request-for-quotation emails for the extracted BOQ to the discovered vendors."

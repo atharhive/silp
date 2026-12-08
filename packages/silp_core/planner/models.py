@@ -2,7 +2,7 @@
 
 import json
 from collections import deque
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 from typing import Annotated, Any, Literal
 
@@ -103,6 +103,39 @@ def find_graph_issues(
     if not dupes and _has_cycle(draft):
         issues.append("the dependencies contain a cycle")
     return issues
+
+
+def wire_needs(draft: PlanDraft, needs: Mapping[str, Collection[str]]) -> PlanDraft:
+    """Add the dependencies a skill reads from but the model left out.
+
+    A skill only sees the results of its direct dependencies, so a quote parser planned without
+    the BOM it matches against silently finds nothing. Only tasks in this draft are wired, and an
+    edge that would close a cycle is left for `find_graph_issues` to report.
+    """
+    deps = {t.key: list(t.deps) for t in draft.tasks}
+
+    def depends_on(src: str, dst: str) -> bool:
+        seen, todo = set(), [src]
+        while todo:
+            k = todo.pop()
+            if k == dst:
+                return True
+            if k not in seen:
+                seen.add(k)
+                todo += deps.get(k, [])
+        return False
+
+    for task in draft.tasks:
+        for other in draft.tasks:
+            if (
+                other.skill in needs.get(task.skill, ())
+                and other.key != task.key
+                and other.key not in deps[task.key]
+                and not depends_on(other.key, task.key)
+            ):
+                deps[task.key].append(other.key)
+    tasks = [t.model_copy(update={"deps": deps[t.key]}) for t in draft.tasks]
+    return draft.model_copy(update={"tasks": tasks})
 
 
 def _has_cycle(draft: PlanDraft) -> bool:
