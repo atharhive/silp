@@ -8,13 +8,19 @@ environment, reported as `reduced` so people can see it is a weaker guarantee (d
 import asyncio
 import contextlib
 import json
-import resource
 import shutil
 import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+# resource module is Unix-only
+try:
+    import resource
+    HAS_RESOURCE = True
+except ImportError:
+    HAS_RESOURCE = False
 
 RUNNER = Path(__file__).with_name("runner.py")
 IMAGE = "python:3.12-alpine"
@@ -32,6 +38,8 @@ class SandboxResult:
 
 
 def _limits() -> None:  # runs in the child before exec
+    if not HAS_RESOURCE:
+        return  # Windows: no resource limits available, rely on Docker if available
     resource.setrlimit(resource.RLIMIT_CPU, (30, 30))
     resource.setrlimit(resource.RLIMIT_AS, (512 * 2**20, 512 * 2**20))
     resource.setrlimit(resource.RLIMIT_FSIZE, (1 * 2**20, 1 * 2**20))
