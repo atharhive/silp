@@ -3,118 +3,251 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Silp — an autonomous procurement teammate for construction sites. Plan, source, compare, approve and track materials with cited answers and human approval." />
+    <meta name="description" content="Silp is a procurement teammate for construction sites. It reads the BOQ, collects vendor quotes, compares them on landed cost, flags late deliveries and waits for the right person before money moves." />
+    <meta name="theme-color" content="#1f2725" />
     <title>Silp — procurement teammate for construction sites</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet" />
     <style>
-      :root { color-scheme: light; --bg:#f7f5f1; --surface:#fff; --fg:#171713; --muted:#5e5b52; --line:#ded9cf; --accent:#d68a18; --accent-soft:#fff1d6; }
+      :root {
+        --slate: #1f2725; --slate-2: #2b3532; --slate-line: #3a4643;
+        --amber: #e8a33d; --amber-deep: #8a5700; --amber-wash: #fbeed6;
+        --concrete: #e7e6e1; --chalk: #fafaf8; --ink: #1f2725; --ink-2: #4c5754; --line: #d3d2cc;
+        --rust: #a1481f; --rust-wash: #f7e4da; --green: #1d6b3c; --green-wash: #e2f0e6;
+      }
       * { box-sizing: border-box; }
-      body { margin:0; font:16px/1.6 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:var(--bg); color:var(--fg); }
-      a { color:inherit; }
-      .wrap { width:min(1080px, calc(100% - 40px)); margin:0 auto; }
-      header { border-bottom:1px solid var(--line); background:var(--surface); }
-      nav { min-height:68px; display:flex; align-items:center; justify-content:space-between; gap:24px; }
-      .brand { display:flex; align-items:center; gap:10px; font-weight:650; text-decoration:none; }
-      .mark { width:10px; height:10px; border-radius:2px; background:var(--accent); }
-      .nav-links { display:flex; gap:18px; align-items:center; color:var(--muted); }
-      .nav-links a { text-decoration:none; }
-      .button { display:inline-flex; align-items:center; justify-content:center; border-radius:6px; padding:11px 18px; background:var(--fg); color:#fff; font-weight:550; text-decoration:none; border:1px solid var(--fg); }
-      .button.primary { background:var(--accent); border-color:var(--accent); color:#171713; }
-      .button.secondary { background:transparent; color:var(--fg); border-color:var(--line); }
-      .hero { padding:96px 0 72px; display:grid; grid-template-columns:1.2fr .8fr; gap:56px; align-items:center; }
-      h1 { font-size:clamp(36px, 5vw, 58px); line-height:1.06; letter-spacing:-.035em; margin:0 0 20px; max-width:760px; }
-      h2 { font-size:28px; letter-spacing:-.02em; margin:0 0 12px; }
-      h3 { margin:0 0 8px; font-size:17px; }
-      p { color:var(--muted); margin:0 0 18px; }
-      .lead { font-size:19px; max-width:640px; }
-      .eyebrow { color:var(--muted); font-size:12px; letter-spacing:.09em; text-transform:uppercase; margin-bottom:18px; }
-      .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:28px; }
-      .card { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:24px; }
-      .stack { display:grid; gap:12px; }
-      .flow { display:grid; gap:12px; }
-      .flow-item { display:grid; grid-template-columns:32px 1fr; gap:12px; align-items:start; padding:12px 0; border-bottom:1px solid var(--line); }
-      .flow-item:last-child { border-bottom:0; }
-      .num { color:var(--accent); font-variant-numeric:tabular-nums; font-weight:650; }
-      section { padding:64px 0; border-top:1px solid var(--line); }
-      .grid { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
-      .small { font-size:14px; }
-      .note { background:var(--accent-soft); border:1px solid #f0d8a7; border-radius:8px; padding:18px; }
-      footer { border-top:1px solid var(--line); padding:28px 0; color:var(--muted); font-size:14px; }
-      @media (max-width: 800px) { .hero { grid-template-columns:1fr; padding-top:64px; } .grid { grid-template-columns:1fr; } .nav-links a:not(.button) { display:none; } }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; font: 400 17px/1.6 Archivo, ui-sans-serif, system-ui, sans-serif; font-stretch: 100%; background: var(--chalk); color: var(--ink); }
+      a { color: inherit; }
+      .wrap { width: min(1160px, calc(100% - 48px)); margin: 0 auto; }
+      .num { font-variant-numeric: tabular-nums; }
+      .wide { font-stretch: 125%; }
+      :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+
+      .btn { display: inline-flex; align-items: center; gap: 8px; border-radius: 6px; padding: 13px 22px; font-weight: 650; text-decoration: none; border: 2px solid transparent; transition: background .15s, border-color .15s; }
+      .btn-amber { background: var(--amber); color: #1f1400; }
+      .btn-amber:hover { background: #f0b250; }
+      .btn-line { border-color: var(--slate-line); color: var(--chalk); }
+      .btn-line:hover { border-color: var(--amber); }
+      .btn-ink { background: var(--ink); color: var(--chalk); }
+      .btn-ink:hover { background: var(--slate-2); }
+
+      /* Hero: the site hoarding */
+      .hero { background: var(--slate); color: var(--chalk); position: relative; overflow: hidden; }
+      .hero::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+        background: repeating-linear-gradient(-45deg, var(--amber) 0 18px, var(--slate) 18px 36px); }
+      nav { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: 20px; }
+      .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-stretch: 125%; font-size: 21px; letter-spacing: .01em; text-decoration: none; }
+      .brand i { width: 14px; height: 14px; background: var(--amber); display: block; }
+      .links { display: flex; align-items: center; gap: 26px; font-size: 15px; color: #c4cbc8; }
+      .links a { text-decoration: none; }
+      .links a:hover { color: var(--chalk); }
+      .links .btn { padding: 9px 16px; color: #1f1400; }
+      .hero-grid { display: grid; grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); gap: 52px; align-items: center; padding: 64px 0 96px; }
+      h1 { font-weight: 850; font-stretch: 125%; font-size: clamp(38px, 4.6vw, 62px); line-height: 1.02; letter-spacing: -.02em; margin: 0 0 26px; }
+      .lede { font-size: 19px; color: #c4cbc8; max-width: 34em; margin: 0 0 34px; }
+      .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+      .hint { margin-top: 22px; font-size: 14px; color: #93a09c; }
+
+      /* The bid sheet */
+      .sheet { background: var(--chalk); color: var(--ink); border-radius: 10px; box-shadow: 0 30px 60px -20px rgb(0 0 0 / .55); overflow: hidden; font-size: 14px; }
+      .ask { display: flex; gap: 12px; align-items: flex-start; padding: 16px 18px; background: var(--concrete); border-bottom: 1px solid var(--line); }
+      .avatar { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--slate); color: var(--amber); display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+      .ask b { display: block; font-size: 13px; color: var(--ink-2); font-weight: 600; }
+      .sheet-head { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 18px 6px; }
+      .sheet-head strong { font-stretch: 112%; font-size: 15px; }
+      .sheet-head span { color: var(--ink-2); font-size: 12.5px; }
+      table { width: 100%; border-collapse: collapse; }
+      th { text-align: right; font-weight: 600; font-size: 12px; color: var(--ink-2); padding: 8px 7px; border-bottom: 1px solid var(--line); }
+      td { text-align: right; padding: 11px 7px; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      th:first-child, td:first-child { text-align: left; padding-left: 18px; }
+      th:last-child, td:last-child { padding-right: 18px; }
+      td.vendor { font-weight: 600; }
+      td.vendor small { display: block; font-weight: 400; font-size: 11.5px; color: var(--ink-2); }
+      .landed { font-weight: 750; }
+      tr.best td { background: var(--green-wash); }
+      tr.best .landed { color: var(--green); }
+      .late { color: var(--rust); font-weight: 650; }
+      .cite { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 18px; font-size: 12px; color: var(--ink-2); }
+      .cite span { border: 1px solid var(--line); border-radius: 4px; padding: 2px 7px; background: #fff; }
+      .approve { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 18px; background: var(--amber-wash); border-top: 2px solid var(--amber); }
+      .approve p { margin: 0; font-size: 13.5px; line-height: 1.4; }
+      .approve p b { font-size: 15px; }
+      .approve .btn { padding: 9px 16px; font-size: 14px; }
+
+      /* One orchestrated moment: rows land, the winner lights, the approval arrives */
+      @media (prefers-reduced-motion: no-preference) {
+        .sheet tbody tr, .sheet .cite, .sheet .approve { animation: land .5s cubic-bezier(.2,.7,.2,1) both; }
+        .sheet tbody tr:nth-child(1) { animation-delay: .35s; }
+        .sheet tbody tr:nth-child(2) { animation-delay: .5s; }
+        .sheet tbody tr:nth-child(3) { animation-delay: .65s; }
+        .sheet .cite { animation-delay: .9s; }
+        .sheet .approve { animation-delay: 1.4s; }
+        tr.best td { animation: win .6s ease-out 1.05s both; }
+        @keyframes land { from { opacity: 0; transform: translateY(8px); } }
+        @keyframes win { from { background: transparent; } }
+      }
+
+      /* Sections */
+      section { padding: 104px 0; }
+      h2 { font-weight: 800; font-stretch: 118%; font-size: clamp(30px, 3.4vw, 42px); line-height: 1.1; letter-spacing: -.01em; margin: 0 0 16px; max-width: 22em; }
+      .intro { color: var(--ink-2); max-width: 40em; margin: 0 0 56px; font-size: 18px; }
+
+      .run { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, 1fr); counter-reset: step; position: relative; }
+      .run::before { content: ""; position: absolute; top: 19px; left: 20px; right: 20px; height: 2px; background: var(--line); }
+      .run li { position: relative; padding-right: 22px; counter-increment: step; }
+      .run li::before { content: counter(step); position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--chalk); border: 2px solid var(--ink); font-weight: 800; margin-bottom: 18px; }
+      .run li.gate::before { background: var(--amber); border-color: var(--amber); }
+      .run h3 { margin: 0 0 6px; font-size: 17px; font-stretch: 110%; font-weight: 750; }
+      .run p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
+      .run .who { display: inline-block; margin-top: 10px; font-size: 12.5px; font-weight: 650; color: var(--amber-deep); }
+
+      .concrete { background: var(--concrete); }
+      .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; }
+      .rules div { border-left: 4px solid var(--ink); padding-left: 22px; }
+      .rules h3 { margin: 0 0 10px; font-size: 21px; font-stretch: 112%; font-weight: 780; line-height: 1.25; }
+      .rules p { margin: 0; color: var(--ink-2); }
+
+      .doors { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 2px solid var(--ink); }
+      .doors div { padding: 26px 26px 0 0; }
+      .doors div + div { padding-left: 26px; border-left: 1px solid var(--line); }
+      .doors h3 { margin: 0 0 8px; font-size: 18px; font-weight: 750; }
+      .doors p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
+
+      .closing { background: var(--slate); color: var(--chalk); padding: 88px 0; }
+      .closing-grid { display: flex; justify-content: space-between; align-items: end; gap: 40px; flex-wrap: wrap; }
+      .closing h2 { margin: 0 0 12px; }
+      .closing p { margin: 0; color: #c4cbc8; max-width: 36em; }
+      footer { background: var(--slate); color: #93a09c; font-size: 14px; border-top: 1px solid var(--slate-line); padding: 26px 0 34px; }
+      footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+      @media (max-width: 980px) {
+        .hero-grid { grid-template-columns: 1fr; gap: 44px; padding-top: 36px; }
+        .run { grid-template-columns: 1fr 1fr; row-gap: 36px; }
+        .run::before { display: none; }
+        .rules { grid-template-columns: 1fr; gap: 32px; }
+        .doors { grid-template-columns: 1fr 1fr; }
+        .doors div:nth-child(3) { padding-left: 0; border-left: 0; }
+      }
+      @media (max-width: 620px) {
+        .links a:not(.btn) { display: none; }
+        section { padding: 72px 0; }
+        .sheet { font-size: 12.5px; }
+        .hide-sm { display: none; }
+        td, th { padding-left: 5px; padding-right: 5px; }
+        td.vendor small { display: none; }
+        .approve { flex-direction: column; align-items: flex-start; }
+        .run, .doors { grid-template-columns: 1fr; }
+        .doors div, .doors div + div { padding-left: 0; border-left: 0; }
+      }
     </style>
   </head>
   <body>
-    <header>
-      <nav class="wrap" aria-label="Main">
-        <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>Silp</a>
-        <div class="nav-links">
-          <a href="#how">How it works</a>
-          <a href="#trust">Trust</a>
-          <a href="/app/">Sign in</a>
-          <a class="button primary" href="/app/">Open Silp</a>
+    <header class="hero">
+      <div class="wrap">
+        <nav aria-label="Main">
+          <a class="brand" href="/"><i aria-hidden="true"></i>Silp</a>
+          <div class="links">
+            <a href="#how">How a job runs</a>
+            <a href="#trust">Why the numbers hold</a>
+            <a class="btn btn-amber" href="/app/">Sign in</a>
+          </div>
+        </nav>
+        <div class="hero-grid">
+          <div>
+            <h1>Buy site materials on landed cost, not on the quote.</h1>
+            <p class="lede">Tell Silp what the site needs in plain English. It reads the BOQ, asks vendors for quotes, compares them with GST and freight included, flags deliveries that will land late, and waits for the right person before any money moves.</p>
+            <div class="ctas">
+              <a class="btn btn-amber" href="/app/">Open Silp</a>
+              <a class="btn btn-line" href="#how">See how a job runs</a>
+            </div>
+            <p class="hint">Sign in with the API key your admin gave you.</p>
+          </div>
+
+          <figure class="sheet" aria-label="Example: three steel quotes compared on landed cost" style="margin:0">
+            <div class="ask">
+              <span class="avatar" aria-hidden="true">RK</span>
+              <div><b>Site engineer, Block A, Pune</b>Need 40 MT Fe500D TMT at Block A by 20 Dec.</div>
+            </div>
+            <div class="sheet-head"><strong>Fe500D TMT, 40 MT</strong><span>3 quotes, levelled by Silp</span></div>
+            <table>
+              <thead>
+                <tr><th scope="col">Vendor</th><th scope="col" class="hide-sm">Rate / MT</th><th scope="col" class="hide-sm">GST 18%</th><th scope="col">Freight</th><th scope="col">Landed</th><th scope="col">Arrives</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="vendor">Budget Bars<small>lowest rate</small></td><td class="hide-sm">₹56,900</td><td class="hide-sm">₹4,09,680</td><td>₹1,12,000</td><td class="landed">₹27,97,680</td><td class="late">29 Dec, late</td></tr>
+                <tr><td class="vendor">Acme Steel<small>Pimpri</small></td><td class="hide-sm">₹58,400</td><td class="hide-sm">₹4,20,480</td><td>₹38,000</td><td class="landed">₹27,94,480</td><td>17 Dec</td></tr>
+                <tr class="best"><td class="vendor">City Supply<small>best landed cost</small></td><td class="hide-sm">₹57,800</td><td class="hide-sm">₹4,16,160</td><td>₹24,000</td><td class="landed">₹27,52,160</td><td>16 Dec</td></tr>
+              </tbody>
+            </table>
+            <div class="cite" aria-label="Sources"><span>BOQ row 14</span><span>city_supply.xlsx, cell F9</span><span>budget_bars.pdf, page 2</span><span>confidence 0.94</span></div>
+            <div class="approve">
+              <p><b class="num">PO ₹27,52,160</b><br />Above ₹5 lakh, so it waits for Finance.</p>
+              <a class="btn btn-ink" href="/app/">Review in Silp</a>
+            </div>
+          </figure>
         </div>
-      </nav>
+      </div>
     </header>
 
     <main>
-      <section class="wrap hero" style="border-top:0">
-        <div>
-          <p class="eyebrow">Procurement teammate for construction</p>
-          <h1>From material request to approved purchase order.</h1>
-          <p class="lead">
-            Silp turns plain-English site needs into a clear plan, finds vendors, sends RFQs,
-            compares landed cost and lead-time risk, and asks the right person before anything
-            is sent or ordered.
-          </p>
-          <div class="actions">
-            <a class="button primary" href="/app/">Open Silp</a>
-            <a class="button secondary" href="#how">See how it works</a>
+      <section id="how">
+        <div class="wrap">
+          <h2>How a job runs</h2>
+          <p class="intro">One request becomes a plan of small steps. Each step runs a specialist skill, and the two steps that commit money stop for a person.</p>
+          <ol class="run">
+            <li><h3>Plan</h3><p>Your message becomes a task graph you can read and confirm.</p></li>
+            <li><h3>Read the BOQ</h3><p>CSV, Excel or PDF lines, each traced to its row or page.</p></li>
+            <li><h3>Find vendors</h3><p>From your registry or the web, with the evidence kept.</p></li>
+            <li class="gate"><h3>Send RFQs</h3><p>You see exactly what goes out, and to whom.</p><span class="who">Project manager approves</span></li>
+            <li><h3>Level the bids</h3><p>Units, GST, freight, scope gaps and lead-time risk.</p></li>
+            <li class="gate"><h3>Issue the PO</h3><p>Routed by amount: up to ₹5 lakh, ₹50 lakh, or above.</p><span class="who">PM, Finance or Admin</span></li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="trust" class="concrete">
+        <div class="wrap">
+          <h2>Why the numbers hold up</h2>
+          <p class="intro">Silp is built for the moment someone asks “where did that figure come from?”</p>
+          <div class="rules">
+            <div><h3>Every figure points to its source.</h3><p>A BOQ row, a cell in a quote, a page of a PDF or a calculation. A citation that points at nothing is rejected before anyone sees it.</p></div>
+            <div><h3>Unsure results go to a person.</h3><p>Each result carries a confidence built from source coverage, grounding and parse quality. Low confidence is handed over, not passed on.</p></div>
+            <div><h3>Nothing irreversible happens alone.</h3><p>RFQs and POs always wait for a human decision, routed by role and amount under a policy your admin edits.</p></div>
           </div>
-          <p class="small" style="margin-top:18px">Sign in with a team API key. Disposable read-only demo registration can be enabled by an admin.</p>
         </div>
-        <aside class="card" aria-label="Procurement flow preview">
-          <p class="eyebrow">One job, visible at every step</p>
-          <div class="flow">
-            <div class="flow-item"><span class="num">01</span><div><h3>Request</h3><p class="small">“40 MT Fe500D TMT + 800 bags OPC 53 at Block A, Pune, by 20 Dec.”</p></div></div>
-            <div class="flow-item"><span class="num">02</span><div><h3>Compare</h3><p class="small">Landed cost, GST + freight, scope gaps, lead-time risk, confidence + citations.</p></div></div>
-            <div class="flow-item"><span class="num">03</span><div><h3>Approve</h3><p class="small">Project manager, finance or admin approves RFQs + POs by role + amount.</p></div></div>
+      </section>
+
+      <section>
+        <div class="wrap">
+          <h2>Wherever your team already works</h2>
+          <p class="intro">The same permissions and the same audit log, whichever way a request comes in.</p>
+          <div class="doors">
+            <div><h3>Web app</h3><p>Jobs, bid comparisons, approvals and a full audit trail.</p></div>
+            <div><h3>Telegram</h3><p>Site engineers send requests and approvers tap to decide.</p></div>
+            <div><h3>REST API</h3><p>Plug Silp into your ERP or spreadsheets.</p></div>
+            <div><h3>MCP</h3><p>Other AI agents can hand procurement work to Silp.</p></div>
           </div>
-        </aside>
-      </section>
-
-      <section id="how" class="wrap">
-        <p class="eyebrow">What Silp does</p>
-        <h2>Procurement work, planned and checked.</h2>
-        <p>Built-in specialist skills plus human control, on one shared Command Center.</p>
-        <div class="grid" style="margin-top:28px">
-          <article class="card"><h3>BOM extraction</h3><p class="small">Read CSV, Excel + PDF bills of quantities into cited material lines.</p></article>
-          <article class="card"><h3>Vendor discovery</h3><p class="small">Registry + optional web search; evidence required; sample vendors clearly marked.</p></article>
-          <article class="card"><h3>RFQ + quotes</h3><p class="small">Draft + send RFQs after approval; parse vendor replies + quotations.</p></article>
-          <article class="card"><h3>Bid levelling</h3><p class="small">Unit conversion, GST + freight, scope gaps, scoring + spreadsheet output.</p></article>
-          <article class="card"><h3>Lead-time risk</h3><p class="small">Order-by dates, slack, risk levels + mitigation against site dates.</p></article>
-          <article class="card"><h3>PO + delivery</h3><p class="small">Draft + issue POs with policy approvals; track updates + delays.</p></article>
         </div>
       </section>
 
-      <section id="trust" class="wrap">
-        <p class="eyebrow">Trust by construction</p>
-        <h2>Cited results, careful action.</h2>
-        <div class="grid" style="margin-top:28px">
-          <div class="note"><h3>Every claim has evidence</h3><p class="small">Claims link to document cells, pages, events or calculations; unsupported citations are rejected.</p></div>
-          <div class="note"><h3>Confidence + handoff</h3><p class="small">Four-part confidence scoring; low confidence or uncertainty goes to a person.</p></div>
-          <div class="note"><h3>Nothing irreversible alone</h3><p class="small">Sending RFQs + issuing POs require human approval routed by role + money limits.</p></div>
-        </div>
-      </section>
-
-      <section class="wrap">
-        <div class="card">
-          <p class="eyebrow">Team ready</p>
-          <h2>One project, clear responsibilities.</h2>
-          <p>Roles: admin, project manager, site engineer, finance + viewer. Telegram, REST + MCP + web use the same permissions + audit log.</p>
-          <a class="button primary" href="/app/">Sign in to Silp</a>
+      <section class="closing">
+        <div class="wrap closing-grid">
+          <div>
+            <h2>Your instance, your data, your approvals.</h2>
+            <p>Silp runs on your own server, with your own models if you want them offline.</p>
+          </div>
+          <a class="btn btn-amber" href="/app/">Open Silp</a>
         </div>
       </section>
     </main>
 
-    <footer class="wrap">Silp — named after <em>Shilpa Shastra</em>, India’s ancient science of building. Your instance. Your data. Human decisions.</footer>
+    <footer>
+      <div class="wrap">
+        <span>Silp is named after <em>Shilpa Shastra</em>, India’s ancient science of building.</span>
+        <span>Built for the Kaya AI Grand Challenge, Track 01</span>
+      </div>
+    </footer>
   </body>
 </html>
