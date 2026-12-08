@@ -64,8 +64,18 @@ async def main() -> None:
     rt = build_runtime(Settings.from_env())
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
-    for sig in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(sig, stop.set)
+    
+    # Signal handling: Unix uses add_signal_handler, Windows uses signal.signal
+    try:
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(sig, stop.set)
+    except NotImplementedError:
+        # Windows: signal handlers must be synchronous
+        def handle_signal(signum, frame):
+            stop.set()
+        signal.signal(signal.SIGINT, handle_signal)
+        signal.signal(signal.SIGTERM, handle_signal)
+    
     log.info("worker started (model ready: %s)", rt.model_ready)
     try:
         await run_worker(rt, stop)
