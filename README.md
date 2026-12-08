@@ -12,7 +12,8 @@ compares them on <b>landed cost</b>, flags late deliveries, and <b>waits for a p
   <a href="#demo-video">Demo video</a> &nbsp;·&nbsp;
   <a href="#how-it-is-built">Architecture</a> &nbsp;·&nbsp;
   <a href="docs/setup.md">Run your own</a> &nbsp;·&nbsp;
-  <a href="docs/design.md">Design write-up</a>
+  <a href="docs/design.md">Design write-up</a> &nbsp;·&nbsp;
+  <a href="docs/pitch/deck.pdf">Pitch deck</a> (<a href="docs/pitch/deck.pptx">pptx</a>)
 </p>
 
 <p align="center">
