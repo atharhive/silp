@@ -40,6 +40,29 @@ async def test_tavily_sends_the_query_and_maps_results() -> None:
     assert seen["query"] == "tmt pune" and seen["max_results"] == 5
 
 
+async def test_tavily_rotates_through_multiple_keys() -> None:
+    """Test that multiple comma-separated keys are used in round-robin."""
+    keys_used: list[str] = []
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        body = json.loads(req.content)
+        keys_used.append(body["api_key"])
+        return httpx.Response(200, json={"results": [ACME]})
+
+    searcher = TavilySearch("key1,key2,key3", client(handler))
+    
+    # First three searches should use different keys in order
+    await searcher.search("q1", 5)
+    await searcher.search("q2", 5)
+    await searcher.search("q3", 5)
+    
+    assert keys_used == ["key1", "key2", "key3"]
+    
+    # Fourth search should wrap around to key1
+    await searcher.search("q4", 5)
+    assert keys_used[-1] == "key1"
+
+
 async def test_brave_uses_the_token_header_and_nested_results() -> None:
     def handler(req: httpx.Request) -> httpx.Response:
         assert req.headers["x-subscription-token"] == "brave-key"
