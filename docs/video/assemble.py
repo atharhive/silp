@@ -1,6 +1,7 @@
 """Mix the recording with the per-scene voice clips into out/silp-demo.mp4.
 
-Needs out/raw.webm and out/timeline.json (record.mjs) and out/audio/<scene>.mp3 (tts.py).
+Needs out/raw.webm and out/timeline.json (record.mjs). With out/audio/<scene>.mp3 (tts.py) the
+voice is mixed in; without it the cut is silent and the burned-in captions carry the script.
 Stretches where the recorder waited on a model are played faster (timeline "skips"), and the
 voice is moved to match. FFMPEG env var points at the ffmpeg binary.
 """
@@ -38,12 +39,16 @@ for i in range(len(edges) - 1):
     v.append(f"[v{i}]")
 filt = cuts + ["".join(v) + f"concat=n={len(v)}:v=1:a=0,fps=30[vout]"]
 args, labels = [], []
-for i, s in enumerate(scenes):
+voiced = (OUT / "audio").is_dir()
+for i, s in enumerate(scenes if voiced else []):
     ms = int(remap(s["start_ms"]))
     args += ["-i", str(OUT / "audio" / f"{s['id']}.mp3")]
     filt.append(f"[{i + 1}:a]adelay={ms}|{ms}[a{i}]")
     labels.append(f"[a{i}]")
-filt.append("".join(labels) + f"amix=inputs={len(scenes)}:normalize=0:dropout_transition=0[aout]")
+if voiced:
+    filt.append(
+        "".join(labels) + f"amix=inputs={len(scenes)}:normalize=0:dropout_transition=0[aout]"
+    )
 last = scenes[-1]
 end = remap(last["end_ms"]) / 1000 + 0.5
 cmd = [
@@ -56,8 +61,6 @@ cmd = [
     ";".join(filt),
     "-map",
     "[vout]",
-    "-map",
-    "[aout]",
     "-t",
     f"{end:.2f}",
     "-c:v",
@@ -68,10 +71,7 @@ cmd = [
     "20",
     "-pix_fmt",
     "yuv420p",
-    "-c:a",
-    "aac",
-    "-b:a",
-    "160k",
+    *(["-map", "[aout]", "-c:a", "aac", "-b:a", "160k"] if voiced else []),
     "-movflags",
     "+faststart",
     str(OUT / "silp-demo.mp4"),

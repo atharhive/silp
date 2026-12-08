@@ -23,7 +23,7 @@ Silp is an autonomous procurement agent for construction sites. You give it a jo
 
 On Indian sites, procurement lives in WhatsApp chats, phone calls and Excel. Quotes arrive in six places, nobody can say which one was cheapest including GST and freight, and a late delivery is found out on the day. Silp is named after *Shilpa Shastra*, India's ancient science of building.
 
-> **Honest status.** Built and tested: 400 Python tests, 175 web tests, 14 browser tests, 96 % line coverage. Run live on a real model (Claude Haiku 5.5 via OpenRouter): planning, BOQ reading, quote parsing, levelling, lead-time check, PO approvals, and a skill written by the model and tested in the sandbox. Not done: a live search provider (the vendor registry is used), a live Telegram bot, offline-model benchmarks, and any deployment. See [Not done yet](#not-done-yet).
+> **Honest status.** Built and tested: 400 Python tests, 175 web tests, 14 browser tests, 96 % line coverage. Run live on a real model (Claude Haiku 5.5 via OpenRouter): planning, BOQ reading, quote parsing, levelling, lead-time check, PO approvals, and a skill written by the model and tested in the sandbox. Deployed at **[silp.releases.fun](https://silp.releases.fun)** with Docker Compose and Caddy. Not done: offline-model benchmarks. See [Not done yet](#not-done-yet).
 
 ## Why it is different
 
@@ -210,7 +210,7 @@ stateDiagram-v2
 
 ## Quickstart
 
-Needs [uv](https://docs.astral.sh/uv/). Node 22 and pnpm are needed only for the web app. There is no `make up` or Docker Compose file yet.
+Needs [uv](https://docs.astral.sh/uv/). Node 22 and pnpm are needed only for the web app. For Docker Compose (local or a VPS) see [docs/setup.md](docs/setup.md).
 
 ```sh
 git clone https://github.com/atharhive/silp && cd silp
@@ -315,7 +315,7 @@ docs/        design, interfaces, ADRs, demo script, deployment, pitch
 
 ## Deployment
 
-[docs/deployment.md](docs/deployment.md): a VPS with Caddy for HTTPS. `scripts/deploy_vps.sh` is written and syntax-checked (`bash -n`) but has not been run on a real host.
+Live at [silp.releases.fun](https://silp.releases.fun): Docker Compose (API, worker, Telegram bot) behind Caddy with automatic HTTPS. Steps in [docs/setup.md](docs/setup.md); the older systemd route is in [docs/deployment.md](docs/deployment.md).
 
 ## Data sources
 
@@ -323,9 +323,7 @@ docs/        design, interfaces, ADRs, demo script, deployment, pitch
 
 ## Not done yet
 
-- No live search provider (the vendor registry is used) and no live Telegram bot; both are ready to configure.
-- No deployment, by choice. `scripts/deploy_vps.sh` exists but has not been run.
-- No SMTP delivery (mail is written to files); no Docker Compose or `make up`.
+- No SMTP delivery (mail is written to files).
 - No measurement of the offline model, scanned PDFs, or accuracy on real vendors' documents.
 - The unit table does not know `sheet`; those lines are reported as gaps.
 - The Skill Forge is started on request; it does not yet start itself when the planner reports a gap.

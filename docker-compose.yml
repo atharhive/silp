@@ -55,6 +55,8 @@ services:
     build: .
     pull_policy: never
     command: ["/app/.venv/bin/python", "-m", "silp_worker"]
+    healthcheck:
+      disable: true  # the image's check probes the API port, which only `api` serves
     env_file:
       - .env
     environment:
@@ -95,6 +97,8 @@ services:
     build: .
     pull_policy: never
     command: ["/app/.venv/bin/python", "-m", "silp_bot"]
+    healthcheck:
+      disable: true  # the image's check probes the API port, which only `api` serves
     env_file:
       - .env
     environment:
@@ -117,6 +121,8 @@ services:
     build: .
     pull_policy: never
     command: ["/app/.venv/bin/python", "-m", "silp_mcp", "--http"]
+    healthcheck:
+      disable: true  # the image's check probes the API port, which only `api` serves
     env_file:
       - .env
     environment:
