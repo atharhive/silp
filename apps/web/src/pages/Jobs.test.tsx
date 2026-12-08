@@ -33,6 +33,26 @@ describe("Jobs", () => {
     expect(within(table).getByText("Done")).toBeInTheDocument();
   });
 
+
+  it("creates a project", async () => {
+    const calls = mockApi({
+      ...base,
+      "GET /projects": [],
+      "POST /projects": { id: "p2", name: "Block B", location: "Pune" },
+      "GET /jobs?limit=100": [],
+      "GET /jobs?project_id=p2&limit=100": [],
+    });
+    renderApp(<App />, { route: "/jobs" });
+    await userEvent.click(await screen.findByRole("button", { name: "New project" }));
+    await userEvent.type(screen.getByLabelText("Project name"), "Block B");
+    await userEvent.type(screen.getByLabelText("Location"), "Pune");
+    await userEvent.click(screen.getByRole("button", { name: "Create project" }));
+    expect(calls.find((c) => c.method === "POST" && c.path.includes("/projects"))?.body).toEqual({
+      name: "Block B",
+      location: "Pune",
+    });
+  });
+
   it("starts a request and opens the new job", async () => {
     const calls = mockApi({
       ...base,

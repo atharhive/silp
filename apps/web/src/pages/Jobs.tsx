@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, DataTable, Dialog, EmptyState, ErrorState, Field, Icon, PageHeader, Section, Select, StatusPill, Textarea, type Column } from "@/design";
+import { Button, DataTable, Dialog, EmptyState, ErrorState, Field, Icon, Input, PageHeader, Section, Select, StatusPill, Textarea, type Column } from "@/design";
 import { api } from "@/lib/api";
 import { ago, shortId } from "@/lib/format";
 import { useProject } from "@/lib/project";
@@ -44,9 +44,12 @@ export function Jobs() {
         title="Jobs"
         subtitle={current ? current.name : "All projects"}
         actions={
-          <Button variant="primary" onClick={() => setOpen(true)} disabled={projects.length === 0}>
-            <Icon as={Plus} /> New request
-          </Button>
+          <>
+            <NewProject />
+            <Button variant="primary" onClick={() => setOpen(true)} disabled={projects.length === 0}>
+              <Icon as={Plus} /> New request
+            </Button>
+          </>
         }
       />
       <Section title="Jobs">
@@ -65,6 +68,63 @@ export function Jobs() {
         )}
       </Section>
       <NewRequest open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+function NewProject() {
+  const queries = useQueryClient();
+  const { select } = useProject();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [location, setLocation] = useState("");
+  const create = useMutation({
+    mutationFn: () => api.post<{ id: string }>("/projects", { name: name.trim(), location: location.trim() }),
+    onSuccess: (project) => {
+      void queries.invalidateQueries({ queryKey: ["projects"] });
+      select(project.id);
+      setName("");
+      setLocation("");
+      setOpen(false);
+    },
+  });
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    if (name.trim() && location.trim()) create.mutate();
+  };
+
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>
+        <Icon as={Plus} /> New project
+      </Button>
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="New project"
+        description="Create a construction project. You can upload BOQs and start requests afterwards."
+      >
+        <form onSubmit={submit} className="space-y-4">
+          <Field label="Project name" error={create.error?.message}>
+            {(props) => (
+              <Input {...props} value={name} onChange={(e) => setName(e.target.value)} required maxLength={200} />
+            )}
+          </Field>
+          <Field label="Location">
+            {(props) => (
+              <Input {...props} value={location} onChange={(e) => setLocation(e.target.value)} required maxLength={200} />
+            )}
+          </Field>
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" variant="primary" loading={create.isPending} disabled={!name.trim() || !location.trim()}>
+              Create project
+            </Button>
+          </div>
+        </form>
+      </Dialog>
     </>
   );
 }
