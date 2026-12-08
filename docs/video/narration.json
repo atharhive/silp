@@ -9,11 +9,11 @@
  },
  {
   "id": "overview",
-  "text": "This is the real product, running on a real model. A project, its files, and everything that needs attention in one place."
+  "text": "This is the real product, live at silp dot releases dot fun, on a real model. A project, its files, and everything that needs attention in one place."
  },
  {
   "id": "plan",
-  "text": "Let's give it a job in plain English. Read the B O Q, find steel and cement vendors in Baner, and send the quote request. A language model turns that into a plan, and the whole planning call costs less than ten paise."
+  "text": "Let's give it a job in plain English. Read the B O Q, find steel and cement vendors in Baner, and send the quote request. A language model turns that into a plan in seconds."
  },
  {
   "id": "run",
@@ -37,7 +37,7 @@
  },
  {
   "id": "forge_ask",
-  "text": "Now my favourite part. Say Silp has no skill for a job, like turning a rebar schedule into steel weights. We ask for one. A real model writes the skill, its schemas and its tests. A static scan refuses anything dangerous: no files, no network, no eval. Then the tests run in a locked-down container, with no network and a read-only disk."
+  "text": "Now my favourite part. Say Silp has no skill for a job, like turning a rebar schedule into steel weights. We ask for one. A real model writes the skill, its schemas and its tests. A static scan refuses anything dangerous: no files, no network, no eval. Then the tests run in a sandbox: a locked-down container with no network when Docker is available, and the page says so when it is not."
  },
  {
   "id": "forge_review",

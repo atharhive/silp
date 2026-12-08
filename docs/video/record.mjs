@@ -1,7 +1,7 @@
 // Records the product demo: a scripted walk through the real app on a live stack, with a cursor,
 // burned-in captions and explainer cards. Needs the stack from prepare.sh. Output: out/raw.webm
 // and out/timeline.json (when each scene started), which assemble.sh uses to place the voice.
-//   node docs/video/record.mjs   (env: BASE, KEY_FILE, DURATIONS)
+//   node docs/video/record.mjs   (env: BASE, KEY_FILE, DURATIONS, PROJECT)
 import { createRequire } from "node:module";
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, renameSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -60,6 +60,8 @@ const browser = await chromium.launch({ args: ["--force-device-scale-factor=1"] 
 const context = await browser.newContext({ viewport: { width: 1600, height: 900 }, recordVideo: { dir: join(here, "out/video"), size: { width: 1600, height: 900 } } });
 await context.addInitScript(INIT);
 await context.addInitScript(() => { try { localStorage.getItem("silp.theme") ?? localStorage.setItem("silp.theme", "dark"); } catch {} });
+// On a shared instance (several projects) pin the one prepared for the recording.
+if (process.env.PROJECT) await context.addInitScript((id) => { try { localStorage.setItem("silp.project", id); } catch {} }, process.env.PROJECT);
 const page = await context.newPage();
 const t0 = Date.now();
 const timeline = [];
