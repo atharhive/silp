@@ -13,11 +13,11 @@ from silp_core.errors import PermanentLLMError, TransientLLMError
 log = logging.getLogger("silp.google")
 
 # Fallback models tried in order when the primary is overloaded (503/429).
-# All are free on Google AI Studio with an AQ. key.
+# The "-latest" aliases follow Google's current models, so they do not get retired under us.
 _FALLBACK_MODELS = [
-    "gemini-2.0-flash-lite",
-    "gemini-1.5-flash-latest",
-    "gemini-1.5-flash-8b",
+    "gemini-flash-lite-latest",
+    "gemini-3.5-flash",
+    "gemini-flash-latest",
 ]
 
 
@@ -48,6 +48,12 @@ class GoogleGenAIClient:
                 last_exc = exc
                 log.warning("Google model %s overloaded, trying next fallback", candidate)
                 await asyncio.sleep(1)
+                continue
+            except PermanentLLMError as exc:
+                if candidate == model:
+                    raise  # the configured model itself is wrong: say so
+                # a broken fallback must not hide that the real problem was overload
+                log.warning("Google fallback %s unusable, skipping: %s", candidate, exc)
                 continue
 
         raise TransientLLMError(f"All Google models overloaded: {last_exc}") from last_exc
