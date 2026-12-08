@@ -127,4 +127,5 @@ p.lead{font-size:34px;line-height:1.4;color:var(--fg2);max-width:1200px}
 <script>
 window.show=(id)=>{document.querySelectorAll('.card').forEach(c=>c.classList.remove('on'));const c=document.getElementById(id);void c.offsetWidth;c.classList.add('on')};
 if(location.hash)show(location.hash.slice(1));
+addEventListener("hashchange",()=>show(location.hash.slice(1)));// the recorder only changes the hash
 </script></body></html>
