@@ -268,6 +268,11 @@ class BotService:
                 nxt = await self._approvals(who)
                 tail = "" if nxt.text == "Nothing is waiting for you." else "\n\n" + nxt.text
                 return Reply(f"{verb}: {done['action']}.{tail}", nxt.buttons if tail else ())
+            if kind == "h":
+                # handoff option: ident is "job_id:option text"
+                job_id, _, action = ident.partition(":")
+                await self.app.request_action(who, job_id, action)
+                return Reply(f"Got it: '{action}'. I'll continue the job.")
             if kind == "d":
                 return await self._details(who, ident)
             if kind == "bom":
@@ -311,12 +316,7 @@ class BotService:
                     event.job_id, f"Job {{job}} is {event.payload['status']}."
                 )
             case "handoff_requested":
-                options = event.payload.get("options") or []
-                tail = f"\nOptions: {'; '.join(options)}" if options else ""
-                return await self._to_requester(
-                    event.job_id,
-                    f"Job {{job}} needs you: {event.payload.get('question', '')}{tail}",
-                )
+                return await self._handoff_needed(event.job_id, event.payload)
             case "task_status_changed" if _is_delay(event):
                 warnings = "; ".join(event.payload["output_envelope"].get("warnings", []))
                 return await self._to_requester(event.job_id, f"Delay on job {{job}}: {warnings}")
@@ -356,6 +356,26 @@ class BotService:
                 .order_by(Approval.step_index)
             )
         return await self._notify_deciders(nxt) if nxt else []
+
+    async def _handoff_needed(self, job_id: str | None, payload: dict) -> list[Notification]:
+        """Send handoff question with inline buttons so users can tap an option."""
+        if job_id is None:
+            return []
+        question = payload.get("question", "How should Silp proceed?")
+        options = payload.get("options") or []
+        buttons = tuple(
+            Button(opt, f"h:{job_id}:{opt}") for opt in options[:3]
+        )
+        text = f"Job {job_id[-6:]} needs you: {question}"
+        return await self._to_requester_reply(job_id, Reply(text, buttons))
+
+    async def _to_requester_reply(self, job_id: str, reply: Reply) -> list[Notification]:
+        async with self.app.sessions() as session:
+            job = await session.get(Job, job_id)
+            requester = await session.get(User, job.requester_id) if job else None
+        if requester is None or requester.telegram_user_id is None:
+            return []
+        return [Notification(requester.telegram_user_id, reply)]
 
     async def _notify_deciders(self, approval: Approval) -> list[Notification]:
         step = ApprovalStep(approval.required_role, approval.amount_limited)  # type: ignore[arg-type]
