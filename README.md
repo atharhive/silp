@@ -1,41 +1,87 @@
 <p align="center"><img src="docs/assets/banner.svg" alt="Silp" width="100%"></p>
 
-<p align="center"><b>The procurement teammate your whole site crew shares.</b></p>
+<h3 align="center">The procurement teammate your whole site crew shares.</h3>
 
 <p align="center">
-Built by <b>Md. Athar Jamal Makki</b>, <b>Ayush Sarkar</b>, and <b>Akshad Jogi</b><br/>
-for the Kaya AI Grand Challenge 2024
+Tell it what the site needs in plain English. It reads the BOQ, asks vendors for quotes,<br/>
+compares them on <b>landed cost</b>, flags late deliveries, and <b>waits for a person</b> before any money moves.
 </p>
 
 <p align="center">
+  <a href="https://silp.releases.fun"><b>Try it live</b></a> &nbsp;·&nbsp;
+  <a href="#demo-video">Demo video</a> &nbsp;·&nbsp;
+  <a href="#how-it-is-built">Architecture</a> &nbsp;·&nbsp;
+  <a href="docs/setup.md">Run your own</a> &nbsp;·&nbsp;
+  <a href="docs/design.md">Design write-up</a>
+</p>
+
+<p align="center">
+<a href="https://silp.releases.fun"><img alt="Live" src="https://img.shields.io/badge/live-silp.releases.fun-e8a33d"></a>
 <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776AB">
 <img alt="TypeScript" src="https://img.shields.io/badge/typescript-strict-3178C6">
-<img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
 <img alt="MCP" src="https://img.shields.io/badge/MCP-compatible-D97706">
+<img alt="Tests" src="https://img.shields.io/badge/tests-413%20py%20%C2%B7%20181%20web-brightgreen">
 <img alt="Coverage" src="https://img.shields.io/badge/coverage-96%25-brightgreen">
-<img alt="Kaya AI Grand Challenge" src="https://img.shields.io/badge/Kaya%20AI%20Grand%20Challenge-Track%2001-1f2937">
-<img alt="Conventional Commits" src="https://img.shields.io/badge/commits-conventional-FE5196">
+<img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 
-## What is Silp?
+<p align="center">
+Built by <b>Md. Athar Jamal Makki</b>, <b>Ayush Sarkar</b> and <b>Akshad Jogi</b> for the <b>Kaya AI Grand Challenge</b>, Track 01.
+</p>
 
-Silp is an autonomous procurement agent for construction sites. You give it a job in plain English ("40 MT of Fe500D TMT and 800 bags of OPC 53 at Block A, Pune, by 20 Dec"). It plans the work, reads the BOQ, finds vendors, sends RFQs, levels the quotes on landed cost, flags lead-time risk, and asks the right person before it spends money.
+---
 
-On Indian sites, procurement lives in WhatsApp chats, phone calls and Excel. Quotes arrive in six places, nobody can say which one was cheapest including GST and freight, and a late delivery is found out on the day. Silp is named after *Shilpa Shastra*, India's ancient science of building.
+## The problem
 
-> **Honest status.** Built and tested: 400 Python tests, 175 web tests, 14 browser tests, 96 % line coverage. Run live on a real model (Claude Haiku 5.5 via OpenRouter): planning, BOQ reading, quote parsing, levelling, lead-time check, PO approvals, and a skill written by the model and tested in the sandbox. Deployed at **[silp.releases.fun](https://silp.releases.fun)** with Docker Compose and Caddy. Not done: offline-model benchmarks. See [Not done yet](#not-done-yet).
+On Indian construction sites, buying materials happens in WhatsApp groups, phone calls and Excel. Quotes arrive in six places, nobody can say which one is really cheapest once **GST and freight** are in, and a late delivery is found out on the day it was due.
 
-## Why it is different
+## What Silp does
 
-1. **Every claim carries a citation** to a page, a cell, a calculation or a web source, and a citation that points at nothing is rejected before anyone sees it.
-2. **Every result has a confidence** built from source coverage, grounding, self-consistency and parse quality, and low confidence goes to a person instead of onward.
-3. **Money moves only with approval.** Sending RFQs and issuing a PO are always human, routed by role and amount (policy is a file an admin can edit live).
-4. **It survives being killed.** Work is leased with an idempotency key; if the worker dies the lease expires, another worker resumes, and the same email is not sent twice.
-5. **It runs for weeks in seconds.** A simulated clock lets a demo run vendor replies, delays and escalations at up to 1440x.
-6. **It writes its own tools, safely.** When no skill fits, the Skill Forge writes one, scans it, tests it in a sandbox, and an admin approves it before it can run.
-7. **Any agent can use it.** The same capabilities are available over MCP, REST, Telegram and the web app, through one permission layer.
+| You say | Silp does |
+|---|---|
+| *"40 MT Fe500D TMT and 800 bags OPC 53 at Block A, Pune, by 20 Dec"* | Turns it into a plan you can read: a graph of small, checked steps |
+| *(uploads the BOQ)* | Reads every line of the CSV, Excel or PDF and cites its row or page |
+| | Finds vendors and drafts the RFQ, then **stops for the project manager** before sending |
+| *(uploads three vendor quotes)* | Levels them on landed cost, shows lines a vendor skipped as gaps (never as zero), and checks lead times against the site date |
+| | Drafts the PO and routes it by amount: **PM up to ₹5 lakh, Finance up to ₹50 lakh, Admin above** |
 
-## Architecture
+Silp is named after *Shilpa Shastra*, India's ancient science of building.
+
+## Try it in a minute
+
+1. Open **[silp.releases.fun](https://silp.releases.fun)** and click **Open Silp**.
+2. Choose **Create a read-only account**, type your name, and you are in. No password; the key it shows you is your login.
+3. Open **Block A office (demo)**: a seeded job stopped at purchase-order approval, with its bid comparison, citations and audit trail.
+
+Read-only accounts can look at everything and change nothing. A team gets real roles from an admin on the **Team** page.
+
+## Demo video
+
+A five-minute walkthrough of the real app on a real model (Gemini): planning, BOQ reading, RFQ approval, bid levelling, PO approval, and a skill the model writes for itself. The narration and its timings are in **[docs/video/SCRIPT.md](docs/video/SCRIPT.md)**; to record it again, see [docs/video/README.md](docs/video/README.md).
+
+## Screenshots
+
+| A job as a plan | Approval with evidence |
+|---|---|
+| ![Job](docs/assets/screenshots/job.png) | ![Approvals](docs/assets/screenshots/approvals.png) |
+| **Bids levelled on landed cost** | **A skill Silp wrote, scanned and tested** |
+| ![Bids](docs/assets/screenshots/bids.png) | ![Inventions](docs/assets/screenshots/inventions.png) |
+| **Overview** | **What every model call cost** |
+| ![Overview](docs/assets/screenshots/overview.png) | ![Costs](docs/assets/screenshots/costs.png) |
+
+## Why the numbers hold up
+
+| Promise | How it is enforced |
+|---|---|
+| **Every figure has a source** | Claims cite a BOQ row, a quote cell, a PDF page, a calculation or a web page. A citation that points at nothing is rejected before anyone sees it. |
+| **Unsure results go to a person** | Confidence is built from source coverage, grounding, self-consistency and parse quality. Low confidence is handed over, not passed on. |
+| **Money moves only with approval** | Sending RFQs and issuing POs always wait for a human, routed by role and amount. The policy is a file an admin edits live. |
+| **It survives being killed** | Work is leased with an idempotency key. If a worker dies, another resumes the same step and the same email is not sent twice. |
+| **It writes its own tools, safely** | When no skill fits, the Skill Forge writes one, scans it, tests it in a sandbox, and an admin approves it before it can run. |
+| **Weeks of procurement in seconds** | A simulated clock runs vendor replies, delays and escalations at up to 1440x for demos and tests. |
+| **Any agent can use it** | Web, Telegram, REST and MCP share one permission layer and one audit log. |
+
+## How it is built
 
 ```mermaid
 flowchart LR
@@ -52,9 +98,10 @@ flowchart LR
   E --> D[(Event store<br/>SQLite)]
 ```
 
-Four processes share one database and one permission layer (`silp_services.SilpApp`). REST, MCP, Telegram and the web app are thin shells over it. Models are reached through a router with a cloud profile (OpenRouter) and an offline profile (Ollama). The design write-up is in [docs/design.md](docs/design.md) and the decisions are in [docs/adr](docs/adr).
+Four processes share one database and one permission layer (`silp_services.SilpApp`). REST, MCP, Telegram and the web app are thin shells over it. Models are reached through a router with cloud profiles (OpenRouter, Google) and an offline one (Ollama). The design write-up is in [docs/design.md](docs/design.md) and the decisions are in [docs/adr](docs/adr).
 
-### A. System
+<details>
+<summary><b>System diagram</b></summary>
 
 ```mermaid
 flowchart TB
@@ -133,8 +180,10 @@ flowchart TB
   CLK --> EXEC
   ART --> FILES
 ```
+</details>
 
-### B. A job from message to delivery
+<details>
+<summary><b>A job from message to delivery</b></summary>
 
 ```mermaid
 sequenceDiagram
@@ -170,8 +219,10 @@ sequenceDiagram
   Ex->>Sk: po_manager
   Ex->>Eng: delivery tracking and notifications
 ```
+</details>
 
-### C. Durability and resume
+<details>
+<summary><b>Durability and resume</b></summary>
 
 ```mermaid
 flowchart TD
@@ -187,8 +238,10 @@ flowchart TD
   M -- yes --> SKIP[Skip: no duplicate email]
   M -- no --> SE
 ```
+</details>
 
-### D. Skill Forge
+<details>
+<summary><b>Skill Forge lifecycle</b></summary>
 
 ```mermaid
 stateDiagram-v2
@@ -207,52 +260,48 @@ stateDiagram-v2
   active --> deprecated
   rejected --> [*]
 ```
+</details>
 
-## Quickstart
+## Run your own
 
-Needs [uv](https://docs.astral.sh/uv/). Node 22 and pnpm are needed only for the web app. For Docker Compose (local or a VPS) see [docs/setup.md](docs/setup.md).
+**Docker Compose (local or a VPS, with automatic HTTPS):** follow [docs/setup.md](docs/setup.md). The live site runs exactly this: API, worker and Telegram bot behind Caddy.
+
+**From source** (needs [uv](https://docs.astral.sh/uv/); Node 22 and pnpm only for the web app):
 
 ```sh
 git clone https://github.com/atharhive/silp && cd silp
-cp .env.example .env
-uv sync
-make migrate
+cp .env.example .env                  # add GOOGLE_API_KEY or OPENROUTER_API_KEY
+uv sync && make migrate
 make create-admin NAME=Root           # prints an API key once
 make web-install web-build
-make api                              # http://localhost:8000/app/  (SILP_WEB_DIR=apps/web/dist)
-python -m silp_services seed-demo     # loads a demo that needs no model
-make worker                           # in a second terminal
+make api                              # http://localhost:8000
+make worker                           # second terminal
+python -m silp_services seed-demo     # optional: a demo that needs no model
 ```
 
-For real jobs set `OPENROUTER_API_KEY` in `.env`. For the Skill Forge to write skills it needs a model too; without one you can still submit a skill by hand and review it.
+**Models.** Pick one with `SILP_MODEL_PROFILE`:
 
-**Search provider:** Set `SILP_SEARCH_PROVIDER=tavily` and `TAVILY_API_KEY=your_key` to enable real vendor discovery. Tavily offers 1,000 free searches/month. For 2,000+ searches, use multiple keys comma-separated: `TAVILY_API_KEY=key1,key2` and searches will round-robin across keys automatically.
+| Profile | Models | Use |
+|---|---|---|
+| `google` | Gemini Flash Lite, with automatic fallback when it is overloaded | the live site |
+| `cloud` | Claude Sonnet 5.5 plans, Claude Haiku 5.5 extracts (OpenRouter) | best quality |
+| `cloud-lite` | Claude Haiku 5.5 for every role | about 20x cheaper per call |
+| `offline` | Ollama on your own machine; a socket guard refuses any non-local call | nothing leaves your network |
 
-## Run it entirely in your own cloud
+**Vendor search.** Set `SILP_SEARCH_PROVIDER=tavily` and `TAVILY_API_KEY` for live web search (comma-separate several keys to rotate them); otherwise the vendor registry is used.
 
-Silp is built so a firm can run all of it inside its own network. There is no hosted service to depend on.
+**Everything stays yours.** Database (SQLite by default), documents, artifacts and invented skills live in folders you choose (`SILP_ARTIFACT_DIR`, `SILP_FORGE_DIR`). Invented skills run in your own Docker sandbox (no network, read-only, 512 MB).
 
-- **One box, four processes.** API, worker, bot and MCP share one database and one permission layer. The database is a SQLite file by default.
-- **Your sandbox.** Skills the agent writes run in your own Docker (no network, read-only, 512 MB).
-- **Your models.** `SILP_MODEL_PROFILE=offline` sends every model call to [Ollama](https://ollama.com) at `OLLAMA_BASE_URL`, and a socket guard refuses any non-local connection in that mode. `cloud` and `cloud-lite` use OpenRouter instead; switching is one setting.
-- **Your files.** Documents, artifacts and invented skills live in folders you choose (`SILP_ARTIFACT_DIR`, `SILP_FORGE_DIR`).
+## Use it from another agent (MCP) or the API
 
-The offline path is implemented and tested with fakes. Its speed and accuracy on real hardware are **not benchmarked**.
-
-## Live run
-
-The recorded demo ran on `cloud-lite` (Claude Haiku 5.5 for every role). Two planned jobs and one invented skill took 5 model calls and cost about ₹0.8 (US$0.009) in total; a planning call costs about ₹0.1. Running the real model found and fixed four bugs that the scripted tests could not (task inputs came back empty, the model did not know file ids, the request had no token cap, and a skill could be planned with input it would refuse). See `docs/video/` to rerun it: `bash docs/video/prepare.sh` starts a clean stack and `node docs/video/record.mjs` replays the walkthrough.
-
-## Use from Amber (any MCP agent)
-
-Create a key with the `service` role and point the client at `/mcp`. The full guide and a runnable client are in [docs/amber-integration.md](docs/amber-integration.md) and `examples/amber_client`.
+Create a key with the `service` role and point any MCP client at `/mcp`. Full guide and a runnable client: [docs/amber-integration.md](docs/amber-integration.md) and `examples/amber_client`.
 
 ```json
 { "mcpServers": { "silp": { "type": "http", "url": "https://silp.example.com/mcp",
   "headers": { "X-API-Key": "silp_..." } } } }
 ```
 
-## REST API
+REST, with interactive docs at `/docs`. More in [docs/interfaces.md](docs/interfaces.md) and `examples/curl`.
 
 ```sh
 curl -H "X-API-Key: $KEY" localhost:8000/api/v1/jobs
@@ -261,15 +310,7 @@ curl -H "X-API-Key: $KEY" -X POST localhost:8000/api/v1/jobs -H 'content-type: a
 curl -H "X-API-Key: $KEY" localhost:8000/api/v1/inventions
 ```
 
-Docs at `/docs`. More in [docs/interfaces.md](docs/interfaces.md) and `examples/curl`.
-
-## Telegram
-
-Telegram is built, tested without a bot token, and not yet run against Telegram. To switch it on: create a bot with @BotFather, put the token in `TELEGRAM_BOT_TOKEN`, run `make bot`. An admin issues a one-time link code (`POST /api/v1/admin/telegram/link-code`) and the user sends it to the bot. The bot is covered by tests that run without a token; it has not been run against Telegram.
-
-## Trust and safety
-
-Citations, grounding and confidence are checked by `packages/silp_core/trust` on every skill result. Irreversible actions (sending RFQs, issuing POs, activating a skill) always need a person. Invented skills pass a static scan, run in a Docker sandbox (no network, read-only, 512 MB) and need admin approval ([ADR 0006](docs/adr/0006-skill-sandbox.md)). Without Docker the sandbox is weaker and says so on screen.
+**Telegram.** Create a bot with @BotFather, set `TELEGRAM_BOT_TOKEN`, and run the bot (`make bot`, or the `bot` profile in Docker Compose). An admin issues a one-time link code (`POST /api/v1/admin/telegram/link-code`) and the user sends it to the bot.
 
 ## Accuracy
 
@@ -285,19 +326,25 @@ Held-out set, deterministic skills, synthetic data, no model called. Report: [ev
 | Claims with a real citation (194) | 100 % |
 | Calibration error (ECE) | 0.006 |
 
-These show the arithmetic and parsing are right. They do not show the agent is right on scanned PDFs, messy quotes or real vendors, and the model-backed paths (planning, PDF extraction) are not measured at all. Cost and latency per run with real models are not reported because no model was run. See [data/eval/README.md](data/eval/README.md).
+These show the arithmetic and parsing are right. They do not show the agent is right on scanned PDFs, messy quotes or real vendors, and the model-backed paths (planning, PDF extraction) are not measured. See [data/eval/README.md](data/eval/README.md).
 
-## Screenshots
+## Honest status
 
-Captured from the seeded demo (`python scripts/seed_demo.py`), dark theme.
+**Built and tested:** 413 Python tests, 181 web tests, 14 browser tests, 96 % line coverage.
 
-| Overview | Job graph |
-|---|---|
-| ![Overview](docs/assets/screenshots/overview.png) | ![Job](docs/assets/screenshots/job.png) |
-| **Approvals** | **Bid comparison** |
-| ![Approvals](docs/assets/screenshots/approvals.png) | ![Bids](docs/assets/screenshots/bids.png) |
-| **Inventions** | |
-| ![Inventions](docs/assets/screenshots/inventions.png) | |
+**Run live on real models.** The first live runs used Claude Haiku 5.5 (two jobs and an invented skill for about ₹0.8 in total). Re-recording the demo on Gemini found four more bugs that scripted tests could not, all now fixed and covered by tests: a retired fallback model, quote parsers planned without the BOM they match against, a skill refused over an unused import, and a document id the model miscopied.
+
+**Deployed** at [silp.releases.fun](https://silp.releases.fun) with Docker Compose and Caddy; the Telegram bot runs there with its webhook registered.
+
+**Not done yet**
+
+- No SMTP delivery (mail is written to files).
+- The offline model, scanned PDFs and real vendors' documents are not measured.
+- The unit table does not know `sheet`; those lines are reported as gaps.
+- The Skill Forge starts on request; it does not yet start itself when the planner reports a gap.
+- If a model has to replan after a failure, the new plan can still leave out a step a later skill needs.
+
+**Roadmap:** WhatsApp, deeper ERP and accounts integration, vendor scorecards from delivery history, GRN matching, a real-world labelled eval set.
 
 ## Project structure
 
@@ -306,35 +353,12 @@ apps/        silp_api  silp_worker  silp_bot  silp_mcp  web (React)
 packages/    silp_core (planner, executor, policy, trust, events)  silp_services
              silp_skills  silp_forge  silp_adapters  silp_db  silp_schemas
 evals/       harness and reports        data/   samples and eval sets
-docs/        design, interfaces, ADRs, demo script, deployment, pitch
+docs/        design, interfaces, ADRs, demo video, deployment, pitch
 ```
 
-## Testing
+**Checks:** `make lint type test` (Python), `make web-test web-lint` and `make web-e2e` (web), `make eval` (accuracy).
 
-`make lint type test` (Python), `make web-test web-lint` and `make web-e2e` (web), `make eval` (accuracy). The e2e baselines are Linux Chromium only and are not run in CI.
-
-## Deployment
-
-Live at [silp.releases.fun](https://silp.releases.fun): Docker Compose (API, worker, Telegram bot) behind Caddy with automatic HTTPS. Steps in [docs/setup.md](docs/setup.md); the older systemd route is in [docs/deployment.md](docs/deployment.md).
-
-## Data sources
-
-[data/SOURCES.md](data/SOURCES.md). Everything is synthetic or self-created. No confidential data, no real people, no real vendors.
-
-## Not done yet
-
-- No SMTP delivery (mail is written to files).
-- No measurement of the offline model, scanned PDFs, or accuracy on real vendors' documents.
-- The unit table does not know `sheet`; those lines are reported as gaps.
-- The Skill Forge is started on request; it does not yet start itself when the planner reports a gap.
-
-## Roadmap
-
-WhatsApp, deeper ERP and accounts integration, vendor scorecards from delivery history, GRN matching, a real-world labelled eval set.
-
-## Team
-
-Team members and affiliation: to be filled in before submission.
+**Data:** everything is synthetic or self-created; no confidential data, real people or real vendors ([data/SOURCES.md](data/SOURCES.md)).
 
 ## Acknowledgements
 
