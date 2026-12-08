@@ -3,6 +3,11 @@
 <p align="center"><b>The procurement teammate your whole site crew shares.</b></p>
 
 <p align="center">
+Built by <b>Md. Athar Jamal Makki</b>, <b>Ayush Sarkar</b>, and <b>Akshad Jogi</b><br/>
+for the Kaya AI Grand Challenge 2024
+</p>
+
+<p align="center">
 <img alt="Python 3.12" src="https://img.shields.io/badge/python-3.12-3776AB">
 <img alt="TypeScript" src="https://img.shields.io/badge/typescript-strict-3178C6">
 <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green">
@@ -220,6 +225,8 @@ make worker                           # in a second terminal
 ```
 
 For real jobs set `OPENROUTER_API_KEY` in `.env`. For the Skill Forge to write skills it needs a model too; without one you can still submit a skill by hand and review it.
+
+**Search provider:** Set `SILP_SEARCH_PROVIDER=tavily` and `TAVILY_API_KEY=your_key` to enable real vendor discovery. Tavily offers 1,000 free searches/month. For 2,000+ searches, use multiple keys comma-separated: `TAVILY_API_KEY=key1,key2` and searches will round-robin across keys automatically.
 
 ## Run it entirely in your own cloud
 
