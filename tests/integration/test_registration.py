@@ -57,6 +57,29 @@ async def test_admin_can_change_user_role_but_viewer_cannot(
         assert user is not None and user.role == "project_manager"
 
 
+async def test_admin_can_cycle_user_through_every_role(
+    sessions: async_sessionmaker[AsyncSession], tmp_path: Path
+) -> None:
+    r = AppRig(sessions, tmp_path, [EchoSkill("echo")])
+    admin = await r.principal("admin")
+    target_id = await r.auth.create_user("Ravi", "viewer")
+
+    for role in (
+        "viewer",
+        "site_engineer",
+        "finance",
+        "project_manager",
+        "admin",
+        "viewer",
+        "service",
+    ):
+        out = await r.admin.set_role(admin, target_id, role)
+        assert out["role"] == role
+        async with sessions() as session:
+            user = await session.get(User, target_id)
+            assert user is not None and user.role == role
+
+
 async def test_cannot_remove_last_admin(
     sessions: async_sessionmaker[AsyncSession], tmp_path: Path
 ) -> None:
