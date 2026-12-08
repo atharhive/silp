@@ -60,6 +60,13 @@ def create_app(
 def _serve_web(api: FastAPI, root: Path) -> None:
     """The built web app at /app/. Unknown paths get index.html so client-side routes reload."""
     index = root / "index.html"
+    landing = root / "landing.html"
+
+    if landing.is_file():
+
+        @api.get("/", include_in_schema=False)
+        async def landing_page() -> FileResponse:
+            return FileResponse(landing, headers={"Cache-Control": "no-cache"})
 
     @api.get("/app", include_in_schema=False)
     @api.get("/app/{path:path}", include_in_schema=False)

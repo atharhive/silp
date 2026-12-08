@@ -21,6 +21,21 @@ async def client(sessions: async_sessionmaker[AsyncSession], tmp_path: Path) -> 
     return AsyncClient(transport=ASGITransport(app=app), base_url="http://silp.test")
 
 
+async def test_public_landing_page_at_root(
+    sessions: async_sessionmaker[AsyncSession], tmp_path: Path
+) -> None:
+    web = tmp_path / "landing-dist"
+    web.mkdir()
+    (web / "index.html").write_text("<title>Silp app</title>")
+    (web / "landing.html").write_text('<title>Silp landing</title><a href="/app/">Open</a>')
+    rig = AppRig(sessions, tmp_path, [])
+    app = create_app(rig.app, rig.admin, RateLimiter(rig.rig.clock, limit=1000), web_dir=web)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://silp.test") as c:
+        res = await c.get("/")
+    assert res.status_code == 200
+    assert "Silp landing" in res.text and "/app/" in res.text
+
+
 async def test_pages_assets_and_client_routes(
     sessions: async_sessionmaker[AsyncSession], tmp_path: Path
 ) -> None:
