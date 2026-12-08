@@ -115,6 +115,8 @@ def _lint(source: str) -> list[Finding]:
                     "--no-cache",
                     "--select",
                     "E,F,B",
+                    "--ignore",  # style, not safety: never worth refusing a working skill over
+                    "F401,E501",
                     "--line-length",
                     "100",
                     str(path),

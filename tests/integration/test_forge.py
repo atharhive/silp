@@ -64,6 +64,16 @@ def test_the_scan_refuses_dangerous_or_broken_code(source: str) -> None:
     assert any(f.severity == "error" for f in findings)
 
 
+def test_lint_style_does_not_refuse_a_working_skill_but_real_errors_do() -> None:
+    # a real model left `from typing import Any` unused; that is style, not a safety problem
+    imports = "from decimal import Decimal\n"
+    styled = REFERENCE.skill_py.replace(imports, imports + "from typing import Any\n")
+    assert styled != REFERENCE.skill_py
+    assert [f for f in scan(styled, REFERENCE.test_py) if f.severity == "error"] == []
+    broken = REFERENCE.skill_py + "\n\ndef later():\n    return undefined_name\n"
+    assert any(f.rule == "lint" for f in scan(broken, REFERENCE.test_py))
+
+
 def test_the_scan_wants_three_tests() -> None:
     thin = "from skill import run\n\ndef test_a():\n    assert run({'bars': []})\n"
     assert any(f.rule == "tests" for f in scan(REFERENCE.skill_py, thin, lint=False))
