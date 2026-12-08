@@ -195,6 +195,10 @@ def create_api(
         api.add_api_route(path, handler, methods=["GET"], include_in_schema=False)
         v1.add_api_route(path, handler, methods=["GET"])
 
+    @v1.get("/register", summary="Whether public demo registration is open")
+    async def register_open() -> dict[str, bool]:
+        return {"enabled": app.public_register}
+
     @v1.post(
         "/register",
         status_code=201,

@@ -17,7 +17,9 @@ async def test_public_register_is_disabled_by_default(
     r = AppRig(sessions, tmp_path, [EchoSkill("echo")])
     async with r.client() as c:
         res = await c.post("/api/v1/register", json={"name": "Demo User"})
+        open_ = await c.get("/api/v1/register")
     assert res.status_code == 401
+    assert open_.json() == {"enabled": False}
 
 
 async def test_demo_register_creates_viewer_only_and_rejects_role_choice(
@@ -26,6 +28,7 @@ async def test_demo_register_creates_viewer_only_and_rejects_role_choice(
     r = AppRig(sessions, tmp_path, [EchoSkill("echo")])
     r.app.public_register = True
     async with r.client() as c:
+        assert (await c.get("/api/v1/register")).json() == {"enabled": True}
         created = await c.post("/api/v1/register", json={"name": "Demo User"})
         assert created.status_code == 201, created.text
         body = created.json()

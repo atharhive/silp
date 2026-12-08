@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { Button, Field, Input } from "@/design";
 import { useAuth } from "@/lib/auth";
@@ -8,6 +8,14 @@ export function Login() {
   const { status, signIn } = useAuth();
   const location = useLocation();
   const [tab, setTab] = useState<"signin" | "register">("signin");
+  // Register is shown only when the server has public demo registration switched on.
+  const [canRegister, setCanRegister] = useState(false);
+  useEffect(() => {
+    request("/register", { key: null })
+      .then((r) => (r.ok ? r.json() : { enabled: false }))
+      .then((b: { enabled?: boolean }) => setCanRegister(b.enabled === true))
+      .catch(() => setCanRegister(false));
+  }, []);
 
   // sign-in state
   const [key, setKey] = useState("");
@@ -44,7 +52,7 @@ export function Login() {
     setRegError(undefined);
     setNewKey(undefined);
     try {
-      const res = await request("/api/v1/register", {
+      const res = await request("/register", {
         method: "POST",
         key: null, // no auth needed
         body: JSON.stringify({ name: regName }),
@@ -70,104 +78,119 @@ export function Login() {
   };
 
   return (
-    <main className="grid min-h-screen place-items-center px-4">
-      <div className="w-full max-w-sm">
-        <h1 className="sr-only">Sign in</h1>
-        <div className="mb-6 flex items-center gap-2">
-          <span aria-hidden className="size-2 bg-accent" />
-          <span className="text-lg font-medium text-fg">Silp</span>
-        </div>
+    <main className="grid min-h-screen place-items-center bg-bg px-4 py-10">
+      <div className="w-full max-w-md">
+        <a href="/" className="mb-8 flex items-center gap-2 text-fg no-underline">
+          <span aria-hidden className="size-3 bg-accent" />
+          <span className="text-xl font-semibold tracking-tight">Silp</span>
+        </a>
 
-        {/* tabs */}
-        <div className="flex gap-4 mb-5 border-b border-line">
-          {(["signin", "register"] as const).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={`pb-2 text-sm font-medium transition-colors ${
-                tab === t
-                  ? "border-b-2 border-accent text-fg"
-                  : "text-fg-2 hover:text-fg"
-              }`}
-            >
-              {t === "signin" ? "API key" : "Register"}
-            </button>
-          ))}
-        </div>
+        <div className="overflow-hidden rounded-md border border-line bg-surface shadow-pop">
+          <div aria-hidden className="h-1.5 bg-accent" />
+          <div className="p-7">
+            <h1 className="text-2xl font-semibold text-fg">
+              {tab === "signin" ? "Sign in" : "Create a viewer account"}
+            </h1>
 
-        {tab === "signin" && (
-          <>
-            <p className="mb-5 text-sm text-fg-2">
-              Enter your API key to sign in.
-            </p>
-            <form onSubmit={submitSignIn} className="space-y-4">
-              <Field label="API key" error={error}>
-                {(props) => (
-                  <Input
-                    {...props}
-                    type="password"
-                    autoComplete="off"
-                    spellCheck={false}
-                    autoFocus
-                    value={key}
-                    onChange={(e) => setKey(e.target.value)}
-                    placeholder="silp_…"
-                    className="num"
-                  />
-                )}
-              </Field>
-              <Button type="submit" variant="primary" loading={busy} disabled={!key.trim()} className="w-full">
-                Sign in
-              </Button>
-            </form>
-            <p className="mt-4 text-xs text-fg-3">
-              No key yet?{" "}
-              <button onClick={() => setTab("register")} className="text-accent underline">
-                Register here
-              </button>
-            </p>
-          </>
-        )}
-
-        {tab === "register" && (
-          <>
-            <p className="mb-5 text-sm text-fg-2">
-              Create a read-only account. Your API key is generated instantly when demo registration is enabled.
-            </p>
-
-            {newKey ? (
-              <div className="space-y-4">
-                <div className="rounded border border-line bg-surface-2 p-3">
-                  <p className="text-xs text-fg-2 mb-1">Your API key — save it now:</p>
-                  <p className="font-mono text-xs text-fg break-all select-all">{newKey}</p>
-                </div>
-                <Button variant="primary" className="w-full" onClick={useNewKey} loading={busy}>
-                  Continue to Silp →
-                </Button>
-                <p className="text-xs text-fg-3 text-center">
-                  An admin can change your role on the Team page after you are added.
-                </p>
+            {canRegister && (
+              <div role="tablist" className="mt-5 flex gap-5 border-b border-line">
+                {(["signin", "register"] as const).map((t) => (
+                  <button
+                    key={t}
+                    role="tab"
+                    aria-selected={tab === t}
+                    onClick={() => setTab(t)}
+                    className={`-mb-px pb-2 text-sm font-medium transition-colors ${
+                      tab === t ? "border-b-2 border-accent text-fg" : "text-fg-2 hover:text-fg"
+                    }`}
+                  >
+                    {t === "signin" ? "API key" : "Register"}
+                  </button>
+                ))}
               </div>
-            ) : (
-              <form onSubmit={submitRegister} className="space-y-4">
-                <Field label="Your name" error={regError}>
-                  {(props) => (
-                    <Input
-                      {...props}
-                      autoFocus
-                      value={regName}
-                      onChange={(e) => setRegName(e.target.value)}
-                      placeholder="e.g. Ravi Kumar"
-                    />
-                  )}
-                </Field>
-                <Button type="submit" variant="primary" loading={regBusy} disabled={!regName.trim()} className="w-full">
-                  Create account
-                </Button>
-              </form>
             )}
-          </>
-        )}
+
+            {tab === "signin" && (
+              <>
+                <p className="mb-6 mt-3 text-sm text-fg-2">
+                  Paste the API key your admin gave you. It starts with <span className="num text-fg">silp_</span>.
+                </p>
+                <form onSubmit={submitSignIn} className="space-y-4">
+                  <Field label="API key" error={error}>
+                    {(props) => (
+                      <Input
+                        {...props}
+                        type="password"
+                        autoComplete="off"
+                        spellCheck={false}
+                        autoFocus
+                        value={key}
+                        onChange={(e) => setKey(e.target.value)}
+                        placeholder="silp_…"
+                        className="num"
+                      />
+                    )}
+                  </Field>
+                  <Button type="submit" variant="primary" loading={busy} disabled={!key.trim()} className="w-full">
+                    Sign in
+                  </Button>
+                </form>
+                <p className="mt-5 text-xs text-fg-3">
+                  {canRegister ? (
+                    <>
+                      No key yet?{" "}
+                      <button onClick={() => setTab("register")} className="text-accent-text underline">
+                        Create a read-only account
+                      </button>
+                    </>
+                  ) : (
+                    "No key yet? Ask your Silp admin. Keys are created on the Team page."
+                  )}
+                </p>
+              </>
+            )}
+
+            {tab === "register" && canRegister && (
+              <>
+                <p className="mb-6 mt-3 text-sm text-fg-2">
+                  You get a read-only key straight away. An admin can give you a bigger role later.
+                </p>
+                {newKey ? (
+                  <div className="space-y-4">
+                    <div className="rounded-md border border-line bg-surface-2 p-3">
+                      <p className="mb-1 text-xs text-fg-2">Your API key. Save it now, it is shown once:</p>
+                      <p className="break-all font-mono text-xs text-fg select-all">{newKey}</p>
+                    </div>
+                    <Button variant="primary" className="w-full" onClick={useNewKey} loading={busy}>
+                      Continue to Silp
+                    </Button>
+                  </div>
+                ) : (
+                  <form onSubmit={submitRegister} className="space-y-4">
+                    <Field label="Your name" error={regError}>
+                      {(props) => (
+                        <Input
+                          {...props}
+                          autoFocus
+                          value={regName}
+                          onChange={(e) => setRegName(e.target.value)}
+                          placeholder="e.g. Ravi Kumar"
+                        />
+                      )}
+                    </Field>
+                    <Button type="submit" variant="primary" loading={regBusy} disabled={!regName.trim()} className="w-full">
+                      Create account
+                    </Button>
+                  </form>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+
+        <p className="mt-6 text-center text-xs text-fg-3">
+          Procurement for construction sites. <a href="/" className="underline">About Silp</a>
+        </p>
       </div>
     </main>
   );

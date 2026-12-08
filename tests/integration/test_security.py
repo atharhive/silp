@@ -11,6 +11,7 @@ from support_app import AppRig
 from support_skills import EchoSkill
 
 OPEN = {"/healthz", "/readyz", "/api/v1/healthz", "/api/v1/readyz"}
+OPEN_ROUTES = {("GET", "/api/v1/register")}  # says only whether demo registration is on
 
 
 def plan_of(*keys: str) -> PlanDraft:
@@ -35,10 +36,14 @@ async def test_every_endpoint_requires_a_key_except_the_health_checks(  # T-API-
                 url = path.replace("{", "x").replace("}", "")  # fill path parameters
                 res = await c.request(method.upper(), url)
                 seen.append((method.upper(), path, res.status_code))
-        unauthenticated = [(m, p) for m, p, code in seen if code != 401 and p not in OPEN]
+        unauthenticated = [
+            (m, p)
+            for m, p, code in seen
+            if code != 401 and p not in OPEN and (m, p) not in OPEN_ROUTES
+        ]
     assert unauthenticated == []
     assert len(seen) > 25  # the walk really covered the API
-    assert {p for _, p, code in seen if code != 401} <= OPEN
+    assert {(m, p) for m, p, code in seen if code != 401 and p not in OPEN} <= OPEN_ROUTES
 
 
 async def test_a_site_engineer_sees_nothing_of_another_project(  # T-SEC-01
