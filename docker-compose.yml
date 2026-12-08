@@ -1,0 +1,143 @@
+name: silp
+
+services:
+  migrate:
+    image: silp:local
+    build: .
+    pull_policy: never
+    command: ["/app/.venv/bin/python", "-m", "silp_services", "migrate"]
+    env_file:
+      - .env
+    environment:
+      SILP_DB_URL: sqlite+aiosqlite:////data/silp.sqlite
+      SILP_ARTIFACT_DIR: /data/artifacts
+      SILP_OUTBOX_DIR: /data/outbox
+      SILP_FORGE_DIR: /data/invented
+      SILP_POLICY_FILE: /data/policy.yaml
+      SILP_WEB_DIR: apps/web/dist
+    volumes:
+      - silp_data:/data
+
+  api:
+    image: silp:local
+    build: .
+    pull_policy: never
+    command: ["/app/.venv/bin/python", "-m", "silp_api"]
+    env_file:
+      - .env
+    environment:
+      SILP_HOST: 0.0.0.0
+      SILP_PORT: "8000"
+      SILP_DB_URL: sqlite+aiosqlite:////data/silp.sqlite
+      SILP_ARTIFACT_DIR: /data/artifacts
+      SILP_OUTBOX_DIR: /data/outbox
+      SILP_FORGE_DIR: /data/invented
+      SILP_POLICY_FILE: /data/policy.yaml
+      SILP_WEB_DIR: apps/web/dist
+      SILP_ALLOWED_HOSTS: ${DOMAIN:-localhost}
+    volumes:
+      - silp_data:/data
+    expose:
+      - "8000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  worker:
+    image: silp:local
+    build: .
+    pull_policy: never
+    command: ["/app/.venv/bin/python", "-m", "silp_worker"]
+    env_file:
+      - .env
+    environment:
+      SILP_DB_URL: sqlite+aiosqlite:////data/silp.sqlite
+      SILP_ARTIFACT_DIR: /data/artifacts
+      SILP_OUTBOX_DIR: /data/outbox
+      SILP_FORGE_DIR: /data/invented
+      SILP_POLICY_FILE: /data/policy.yaml
+      SILP_WEB_DIR: apps/web/dist
+    volumes:
+      - silp_data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  caddy:
+    image: caddy:2-alpine
+    command: ["caddy", "run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile.docker:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+  bot:
+    profiles: ["bot"]
+    image: silp:local
+    build: .
+    pull_policy: never
+    command: ["/app/.venv/bin/python", "-m", "silp_bot"]
+    env_file:
+      - .env
+    environment:
+      SILP_DB_URL: sqlite+aiosqlite:////data/silp.sqlite
+      SILP_ARTIFACT_DIR: /data/artifacts
+      SILP_OUTBOX_DIR: /data/outbox
+      SILP_FORGE_DIR: /data/invented
+      SILP_POLICY_FILE: /data/policy.yaml
+      SILP_TELEGRAM_MODE: ${SILP_TELEGRAM_MODE:-webhook}
+    volumes:
+      - silp_data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  mcp:
+    profiles: ["mcp"]
+    image: silp:local
+    build: .
+    pull_policy: never
+    command: ["/app/.venv/bin/python", "-m", "silp_mcp", "--http"]
+    env_file:
+      - .env
+    environment:
+      SILP_HOST: 0.0.0.0
+      SILP_MCP_PORT: "8082"
+      SILP_DB_URL: sqlite+aiosqlite:////data/silp.sqlite
+      SILP_ARTIFACT_DIR: /data/artifacts
+      SILP_OUTBOX_DIR: /data/outbox
+      SILP_FORGE_DIR: /data/invented
+      SILP_POLICY_FILE: /data/policy.yaml
+      SILP_ALLOWED_HOSTS: ${DOMAIN:-localhost}
+    volumes:
+      - silp_data:/data
+    expose:
+      - "8082"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  silp_data:
+  caddy_data:
+  caddy_config:

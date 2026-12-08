@@ -1,0 +1,19 @@
+{$DOMAIN} {
+	encode gzip
+
+	handle /telegram/webhook {
+		reverse_proxy bot:8081
+	}
+
+	handle {
+		reverse_proxy api:8000 {
+			flush_interval -1
+		}
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+	}
+}
