@@ -81,6 +81,11 @@ class NewUser(_Body):
     issue_key: bool = False
 
 
+class Register(_Body):
+    name: str = Field(min_length=2, max_length=100)
+    role: str = Field(default="project_manager")
+
+
 class LinkCodeRequest(_Body):
     user_id: str
 
@@ -186,6 +191,19 @@ def create_api(
     for path, handler in (("/healthz", healthz), ("/readyz", readyz)):
         api.add_api_route(path, handler, methods=["GET"], include_in_schema=False)
         v1.add_api_route(path, handler, methods=["GET"])
+
+    @v1.post("/register", status_code=201, summary="Self-register and get an API key")
+    async def register(body: Register) -> dict[str, str]:
+        """Public endpoint - no API key needed. Returns a key the caller can use immediately."""
+        valid_roles = ("project_manager", "finance", "viewer")
+        role = body.role if body.role in valid_roles else "project_manager"
+        _, secret = await app.auth.create_api_key(body.name, role)  # type: ignore[arg-type]
+        return {
+            "api_key": secret,
+            "name": body.name,
+            "role": role,
+            "message": f"Welcome, {body.name}! Use this API key to sign in. Save it - it won't be shown again.",
+        }
 
     @v1.get("/me")
     async def me(p: Me) -> dict[str, str]:
