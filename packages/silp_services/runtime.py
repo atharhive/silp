@@ -22,6 +22,7 @@ from silp_adapters.llm import (
     OpenAICompatClient,
     load_models_config,
 )
+from silp_adapters.llm.google_client import GoogleGenAIClient
 from silp_adapters.mail import FileMail
 from silp_adapters.registry import YamlVendorRegistry
 from silp_adapters.search import (
@@ -166,9 +167,13 @@ def _model(
         key = secrets.get(provider.api_key_env) if provider.api_key_env else None
         if provider.api_key_env and not key:
             continue  # a cloud provider without a key is simply not available
-        clients[name] = OpenAICompatClient(
-            provider.base_url, key, http, reports_cost=provider.reports_cost
-        )
+        # Use native Google SDK for google provider, OpenAI-compatible for others
+        if name == "google" and key:
+            clients[name] = GoogleGenAIClient(key)
+        else:
+            clients[name] = OpenAICompatClient(
+                provider.base_url, key, http, reports_cost=provider.reports_cost
+            )
     needed = {ref.provider for ref in cfg.profiles[settings.model_profile].values()}
     if not needed <= clients.keys():
         missing = ", ".join(
