@@ -8,7 +8,12 @@ providers:
     base_url: https://openrouter.ai/api/v1
     api_key_env: OPENROUTER_API_KEY
     local: false
-    reports_cost: true     # asks OpenRouter to include the real cost of each call
+    reports_cost: true
+  google:
+    base_url: https://generativelanguage.googleapis.com/v1beta/openai
+    api_key_env: GOOGLE_API_KEY
+    local: false
+    reports_cost: false
   ollama:
     base_url: http://localhost:11434/v1
     api_key_env: null
@@ -16,6 +21,14 @@ providers:
     reports_cost: false
 
 profiles:
+  google:
+    planner:   { provider: google, model: gemini-3.5-flash-lite }
+    extractor: { provider: google, model: gemini-3.5-flash-lite }
+    forge:     { provider: google, model: gemini-3.5-flash-lite }
+  free:
+    planner:   { provider: openrouter, model: meta-llama/llama-3.1-70b-instruct:free }
+    extractor: { provider: openrouter, model: google/gemini-flash-1.5:free }
+    forge:     { provider: openrouter, model: qwen/qwen-2.5-72b-instruct:free }
   cloud:
     planner:   { provider: openrouter, model: anthropic/claude-sonnet-5.5 }
     extractor: { provider: openrouter, model: anthropic/claude-haiku-5.5 }
