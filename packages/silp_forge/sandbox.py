@@ -18,6 +18,7 @@ from typing import Any
 # resource module is Unix-only
 try:
     import resource
+
     HAS_RESOURCE = True
 except ImportError:
     HAS_RESOURCE = False

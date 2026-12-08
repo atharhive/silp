@@ -6,6 +6,7 @@ import logging
 import os
 import signal
 from collections.abc import AsyncIterator
+from types import FrameType
 
 import uvicorn
 from aiogram import Bot
@@ -91,18 +92,19 @@ async def main() -> None:
     service = BotService(rt.app, rt.admin)
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
-    
+
     # Signal handling: Unix uses add_signal_handler, Windows uses signal.signal
     try:
         for sig in (signal.SIGINT, signal.SIGTERM):
             loop.add_signal_handler(sig, stop.set)
     except NotImplementedError:
         # Windows: signal handlers must be synchronous
-        def handle_signal(signum, frame):
+        def handle_signal(signum: int, frame: FrameType | None) -> None:
             stop.set()
+
         signal.signal(signal.SIGINT, handle_signal)
         signal.signal(signal.SIGTERM, handle_signal)
-    
+
     mode = os.environ.get("SILP_TELEGRAM_MODE", "polling")
     try:
         if mode == "webhook":

@@ -214,7 +214,12 @@ async def test_the_requester_hears_when_a_job_finishes_needs_them_or_is_delayed(
     handoff = replace(finished, type="handoff_requested",
                       payload={"question": "Which brand?", "options": ["Tata", "JSW"]})  # fmt: skip
     (ask,) = await bot.notifications_for(handoff)
-    assert ask.reply.text.endswith("needs you: Which brand?\nOptions: Tata; JSW")
+    assert ask.reply.text.endswith("needs you: Which brand?")
+    assert [b.label for b in ask.reply.buttons] == ["Tata", "JSW"]
+    assert [b.data for b in ask.reply.buttons] == [
+        f"h:{job['id']}:Tata",
+        f"h:{job['id']}:JSW",
+    ]
     envelope = {"skill": "check_delays", "warnings": ["PO-7 is 3 days late"]}
     delayed = replace(
         finished,

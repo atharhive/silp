@@ -5,6 +5,7 @@ import contextlib
 import logging
 import signal
 from collections.abc import Awaitable, Callable
+from types import FrameType
 
 from silp_core.executor import ApprovalService
 from silp_services.runtime import Runtime, Settings, build_runtime
@@ -64,18 +65,19 @@ async def main() -> None:
     rt = build_runtime(Settings.from_env())
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
-    
+
     # Signal handling: Unix uses add_signal_handler, Windows uses signal.signal
     try:
         for sig in (signal.SIGINT, signal.SIGTERM):
             loop.add_signal_handler(sig, stop.set)
     except NotImplementedError:
         # Windows: signal handlers must be synchronous
-        def handle_signal(signum, frame):
+        def handle_signal(signum: int, frame: FrameType | None) -> None:
             stop.set()
+
         signal.signal(signal.SIGINT, handle_signal)
         signal.signal(signal.SIGTERM, handle_signal)
-    
+
     log.info("worker started (model ready: %s)", rt.model_ready)
     try:
         await run_worker(rt, stop)

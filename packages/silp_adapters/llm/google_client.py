@@ -80,8 +80,8 @@ class GoogleGenAIClient:
 
             text = response.text if response.text else ""
             usage = response.usage_metadata
-            prompt_tokens = usage.prompt_token_count if usage else 0
-            completion_tokens = usage.candidates_token_count if usage else 0
+            prompt_tokens = (usage.prompt_token_count or 0) if usage else 0
+            completion_tokens = (usage.candidates_token_count or 0) if usage else 0
 
             return LLMResponse(
                 text=text,

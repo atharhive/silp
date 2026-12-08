@@ -50,14 +50,14 @@ async def test_tavily_rotates_through_multiple_keys() -> None:
         return httpx.Response(200, json={"results": [ACME]})
 
     searcher = TavilySearch("key1,key2,key3", client(handler))
-    
+
     # First three searches should use different keys in order
     await searcher.search("q1", 5)
     await searcher.search("q2", 5)
     await searcher.search("q3", 5)
-    
+
     assert keys_used == ["key1", "key2", "key3"]
-    
+
     # Fourth search should wrap around to key1
     await searcher.search("q4", 5)
     assert keys_used[-1] == "key1"

@@ -80,7 +80,7 @@ def _hits(items: object, title: str, url: str, snippet: str, limit: int) -> list
 
 class TavilySearch:
     """Tavily search API. The key goes in the request body and is never logged.
-    
+
     Supports multiple API keys (comma-separated) for round-robin load distribution.
     Example: TavilySearch("key1,key2,key3", http) will rotate through keys.
     """
@@ -89,7 +89,7 @@ class TavilySearch:
         self._keys = [k.strip() for k in api_key.split(",") if k.strip()]
         self._http = http
         self._current_index = 0
-        
+
         if not self._keys:
             raise ValueError("At least one Tavily API key is required")
 
@@ -102,7 +102,7 @@ class TavilySearch:
     async def search(self, query: str, max_results: int) -> list[SearchHit]:
         # Try with the next key in rotation
         key = self._next_key()
-        
+
         try:
             body = await _get_json(
                 self._http, "POST", "https://api.tavily.com/search",

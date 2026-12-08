@@ -357,15 +357,15 @@ class BotService:
             )
         return await self._notify_deciders(nxt) if nxt else []
 
-    async def _handoff_needed(self, job_id: str | None, payload: dict) -> list[Notification]:
+    async def _handoff_needed(
+        self, job_id: str | None, payload: dict[str, Any]
+    ) -> list[Notification]:
         """Send handoff question with inline buttons so users can tap an option."""
         if job_id is None:
             return []
         question = payload.get("question", "How should Silp proceed?")
         options = payload.get("options") or []
-        buttons = tuple(
-            Button(opt, f"h:{job_id}:{opt}") for opt in options[:3]
-        )
+        buttons = tuple(Button(opt, f"h:{job_id}:{opt}") for opt in options[:3])
         text = f"Job {job_id[-6:]} needs you: {question}"
         return await self._to_requester_reply(job_id, Reply(text, buttons))
 
