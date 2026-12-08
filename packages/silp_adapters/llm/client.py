@@ -105,8 +105,14 @@ class OpenAICompatClient:
 
 def _error_detail(resp: httpx.Response) -> str:
     try:
-        err = resp.json().get("error", {})
-        return str(err.get("message", resp.text))[:300]
+        body = resp.json()
+        # Handle different error formats
+        if isinstance(body, dict):
+            err = body.get("error", {})
+            return str(err.get("message", resp.text))[:300]
+        else:
+            # Non-dict response (e.g. list or string)
+            return str(body)[:300]
     except ValueError:
         return resp.text[:300]
 

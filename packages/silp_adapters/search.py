@@ -79,17 +79,46 @@ def _hits(items: object, title: str, url: str, snippet: str, limit: int) -> list
 
 
 class TavilySearch:
-    """Tavily search API. The key goes in the request body and is never logged."""
+    """Tavily search API. The key goes in the request body and is never logged.
+    
+    Supports multiple API keys (comma-separated) for round-robin load distribution.
+    Example: TavilySearch("key1,key2,key3", http) will rotate through keys.
+    """
 
     def __init__(self, api_key: str, http: httpx.AsyncClient) -> None:
-        self._key, self._http = api_key, http
+        self._keys = [k.strip() for k in api_key.split(",") if k.strip()]
+        self._http = http
+        self._current_index = 0
+        
+        if not self._keys:
+            raise ValueError("At least one Tavily API key is required")
+
+    def _next_key(self) -> str:
+        """Get the next API key in round-robin fashion."""
+        key = self._keys[self._current_index]
+        self._current_index = (self._current_index + 1) % len(self._keys)
+        return key
 
     async def search(self, query: str, max_results: int) -> list[SearchHit]:
-        body = await _get_json(
-            self._http, "POST", "https://api.tavily.com/search",
-            json={"api_key": self._key, "query": query, "max_results": max_results},
-        )  # fmt: skip
-        return _hits(body.get("results"), "title", "url", "content", max_results)
+        # Try with the next key in rotation
+        key = self._next_key()
+        
+        try:
+            body = await _get_json(
+                self._http, "POST", "https://api.tavily.com/search",
+                json={"api_key": key, "query": query, "max_results": max_results},
+            )  # fmt: skip
+            return _hits(body.get("results"), "title", "url", "content", max_results)
+        except SearchError as exc:
+            # If we have multiple keys and hit a rate limit, try the next one
+            if len(self._keys) > 1 and ("429" in str(exc) or "rate limit" in str(exc).lower()):
+                key = self._next_key()
+                body = await _get_json(
+                    self._http, "POST", "https://api.tavily.com/search",
+                    json={"api_key": key, "query": query, "max_results": max_results},
+                )  # fmt: skip
+                return _hits(body.get("results"), "title", "url", "content", max_results)
+            raise
 
 
 class BraveSearch:
