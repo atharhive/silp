@@ -75,6 +75,7 @@ class SilpApp:
     auth: Authenticator
     sim_mode: bool = False
     confidence_threshold: float = DEFAULT_THRESHOLD
+    public_register: bool = False
 
     # ---- permission helpers -----------------------------------------------------------------
 

@@ -57,6 +57,8 @@ is `429` with `Retry-After`. All errors are RFC 7807 `application/problem+json`.
 | `GET /documents?project_id=`, `GET /artifacts/{id}/preview` | Versioned file list; table or PDF preview |
 | `GET /jobs/{id}/bids`, `GET /jobs/{id}/files/{artifact_id}` | Bid comparison and its XLSX |
 | `GET /admin/users`, `POST /admin/users`, `POST /admin/telegram/link-code` | Admin only |
+| `POST /admin/users/{id}/role` | Change a user's role. Admin only; cannot remove the last admin |
+| `POST /register` | **Only when `SILP_DEMO_REGISTER=true`.** Public read-only `viewer` registration; rate-limited; no role choice; shown-once key. Otherwise `401`. Use `POST /admin/users` for production. |
 | `GET /admin/policies`, `PUT /admin/policies` | Approval limits and escalation time. Admin only; the worker picks a change up within seconds |
 | `POST /sim/clock` | Only when `SILP_SIM_MODE=true`; admin only |
 | `GET /healthz`, `GET /readyz` | No key needed |

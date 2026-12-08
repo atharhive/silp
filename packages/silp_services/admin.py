@@ -69,6 +69,32 @@ class AdminService:
             )
         return {"user_id": user_id, "role": role, "api_key": secret}
 
+    async def set_role(self, who: Principal, user_id: str, role: str) -> dict[str, str]:
+        """Change a user's role. Admin only; cannot strand the system without an admin."""
+        self._require_admin(who)
+        if role not in ROLES:
+            raise InvalidRequest(f"unknown role {role!r}; choose from {', '.join(ROLES)}")
+        checked = cast(Role, role)  # validated against the Role literal just above
+        async with self._sessions() as session, session.begin():
+            user = await session.get(User, user_id)
+            if user is None:
+                raise NotFound(f"user {user_id} not found")
+            if user.role == checked:
+                return {"user_id": user.id, "role": checked}
+            if user.role == "admin" and checked != "admin":
+                other_admins = await session.scalar(
+                    select(User.id)
+                    .where(User.role == "admin", User.id != user_id, User.is_active.is_(True))
+                    .limit(1)
+                )
+                if other_admins is None:
+                    raise Conflict("cannot remove the last admin")
+                if user_id == who.user_id:
+                    raise Conflict("an admin cannot remove their own admin role")
+            user.role = checked
+            user.updated_at = self._clock.now()
+        return {"user_id": user_id, "role": checked}
+
     async def create_link_code(self, who: Principal, user_id: str) -> dict[str, str]:
         """A one-time code that links `user_id`'s Telegram account. Shown once, stored hashed."""
         self._require_admin(who)

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Copy, KeyRound, Link2, Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import { Badge, Button, DataTable, Dialog, EmptyState, ErrorState, Field, Icon, Input, PageHeader, Section, Select, SkeletonRows, type Column } from "@/design";
+import { Button, DataTable, Dialog, EmptyState, ErrorState, Field, Icon, Input, PageHeader, Section, Select, SkeletonRows, type Column } from "@/design";
 import { api } from "@/lib/api";
 import { useMe } from "@/lib/auth";
 import { humanize, inr } from "@/lib/format";
@@ -33,7 +33,7 @@ function TeamAdmin() {
   const columns: Column<User>[] = [
     { key: "name", header: "Name", render: (u) => <span className="text-fg">{u.name}</span>, sortValue: (u) => u.name.toLowerCase() },
     { key: "email", header: "Email", render: (u) => <span className="text-fg-2">{u.email ?? "—"}</span>, sortValue: (u) => u.email ?? "" },
-    { key: "role", header: "Role", render: (u) => <Badge>{humanize(u.role)}</Badge>, sortValue: (u) => u.role },
+    { key: "role", header: "Role", render: (u) => <RoleEditor user={u} />, sortValue: (u) => u.role },
     { key: "keys", header: "API keys", align: "right", render: (u) => u.active_keys, sortValue: (u) => u.active_keys, mono: true },
     {
       key: "telegram",
@@ -54,7 +54,7 @@ function TeamAdmin() {
     <>
       <PageHeader
         title="Team and roles"
-        subtitle="Who can do what. A role is fixed when a person is added."
+        subtitle="Who can do what. Assign roles, choose who can approve what, and set approval limits."
         actions={
           <Button variant="primary" onClick={() => setAdding(true)}>
             <Icon as={Plus} /> Add person
@@ -74,6 +74,36 @@ function TeamAdmin() {
       <AddPerson open={adding} onOpenChange={setAdding} />
       {linking && <LinkCode user={linking} onClose={() => setLinking(null)} />}
     </>
+  );
+}
+
+function RoleEditor({ user }: { user: User }) {
+  const queries = useQueryClient();
+  const change = useMutation({
+    mutationFn: (role: Role) => api.post<{ user_id: string; role: Role }>(`/admin/users/${user.id}/role`, { role }),
+    onSuccess: () => void queries.invalidateQueries({ queryKey: ["admin", "users"] }),
+  });
+
+  return (
+    <div className="space-y-1">
+      <Select
+        aria-label={`Role for ${user.name}`}
+        value={user.role}
+        disabled={change.isPending}
+        onChange={(e) => change.mutate(e.target.value as Role)}
+      >
+        {ROLES.map((r) => (
+          <option key={r} value={r}>
+            {humanize(r)}
+          </option>
+        ))}
+      </Select>
+      {change.error && (
+        <p role="alert" className="text-xs text-danger">
+          {change.error.message}
+        </p>
+      )}
+    </div>
   );
 }
 

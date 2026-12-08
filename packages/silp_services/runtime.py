@@ -68,6 +68,7 @@ class Settings:
     model_profile: str = "cloud"
     sim_mode: bool = False
     sim_speed: float = 1.0
+    public_register: bool = False  # explicitly enabled, read-only demo registration
     search_provider: str = "registry"
     rate_limit_per_minute: int = 120
     allowed_hosts: tuple[str, ...] = ()  # public host names the MCP endpoint answers to
@@ -90,6 +91,7 @@ class Settings:
             model_profile=e.get("SILP_MODEL_PROFILE", defaults.model_profile),
             sim_mode=e.get("SILP_SIM_MODE", "false").lower() in ("1", "true", "yes"),
             sim_speed=float(e.get("SILP_SIM_SPEED", defaults.sim_speed)),
+            public_register=e.get("SILP_DEMO_REGISTER", "false").lower() in ("1", "true", "yes"),
             search_provider=e.get("SILP_SEARCH_PROVIDER", defaults.search_provider),
             rate_limit_per_minute=int(e.get("SILP_RATE_LIMIT", defaults.rate_limit_per_minute)),
             allowed_hosts=tuple(
@@ -249,6 +251,7 @@ def build_runtime(settings: Settings, *, clock: Clock | None = None) -> Runtime:
         skills=skills,
         auth=auth,
         sim_mode=settings.sim_mode,
+        public_register=settings.public_register,
     )
     return Runtime(
         settings=settings,

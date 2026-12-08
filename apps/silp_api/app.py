@@ -82,8 +82,11 @@ class NewUser(_Body):
 
 
 class Register(_Body):
-    name: str = Field(min_length=2, max_length=100)
-    role: str = Field(default="project_manager")
+    name: str = Field(default="", max_length=100)
+
+
+class UserRole(_Body):
+    role: str
 
 
 class LinkCodeRequest(_Body):
@@ -192,17 +195,29 @@ def create_api(
         api.add_api_route(path, handler, methods=["GET"], include_in_schema=False)
         v1.add_api_route(path, handler, methods=["GET"])
 
-    @v1.post("/register", status_code=201, summary="Self-register and get an API key")
-    async def register(body: Register) -> dict[str, str]:
-        """Public endpoint - no API key needed. Returns a key the caller can use immediately."""
-        valid_roles = ("project_manager", "finance", "viewer")
-        role = body.role if body.role in valid_roles else "project_manager"
-        _, secret = await app.auth.create_api_key(body.name, role)  # type: ignore[arg-type]
+    @v1.post(
+        "/register",
+        status_code=201,
+        summary="Create a read-only demo account (when enabled)",
+    )
+    async def register(request: Request, body: Register | None = None) -> dict[str, str]:
+        """Public only in explicitly enabled demo mode; creates `viewer`, never privileged roles.
+
+        API keys remain required. An admin can change roles through `/admin/users/{id}/role`.
+        """
+        if not app.public_register:
+            raise AuthError("public registration is disabled; ask an admin for an API key")
+        caller = request.client.host if request.client else "unknown"
+        limiter.check(f"register:{caller}")
+        name = body.name.strip() if body else ""
+        if len(name) < 2:
+            raise InvalidRequest("name is required")
+        _, secret = await app.auth.create_api_key(name, "viewer")
         return {
             "api_key": secret,
-            "name": body.name,
-            "role": role,
-            "message": f"Welcome, {body.name}! Use this API key to sign in. Save it - it won't be shown again.",
+            "name": name,
+            "role": "viewer",
+            "message": "Save this read-only key; shown once. An admin can change your role.",
         }
 
     @v1.get("/me")
@@ -418,6 +433,10 @@ def create_api(
         return await admin.create_user(
             p, body.name, body.role, email=body.email, issue_key=body.issue_key
         )
+
+    @v1.post("/admin/users/{user_id}/role")
+    async def set_user_role(user_id: str, body: UserRole, p: Me) -> dict[str, str]:
+        return await admin.set_role(p, user_id, body.role)
 
     @v1.post("/admin/telegram/link-code", status_code=201)
     async def link_code(body: LinkCodeRequest, p: Me) -> dict[str, str]:

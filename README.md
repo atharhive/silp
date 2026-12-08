@@ -328,7 +328,6 @@ docs/        design, interfaces, ADRs, demo script, deployment, pitch
 - No SMTP delivery (mail is written to files); no Docker Compose or `make up`.
 - No measurement of the offline model, scanned PDFs, or accuracy on real vendors' documents.
 - The unit table does not know `sheet`; those lines are reported as gaps.
-- A user's role cannot be changed after creation.
 - The Skill Forge is started on request; it does not yet start itself when the planner reports a gap.
 
 ## Roadmap

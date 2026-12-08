@@ -16,7 +16,6 @@ export function Login() {
 
   // register state
   const [regName, setRegName] = useState("");
-  const [regRole, setRegRole] = useState("project_manager");
   const [regBusy, setRegBusy] = useState(false);
   const [regError, setRegError] = useState<string | undefined>();
   const [newKey, setNewKey] = useState<string | undefined>();
@@ -48,7 +47,7 @@ export function Login() {
       const res = await request("/api/v1/register", {
         method: "POST",
         key: null, // no auth needed
-        body: JSON.stringify({ name: regName, role: regRole }),
+        body: JSON.stringify({ name: regName }),
       });
       if (!res.ok) {
         const body = await res.json().catch(() => ({}));
@@ -73,6 +72,7 @@ export function Login() {
   return (
     <main className="grid min-h-screen place-items-center px-4">
       <div className="w-full max-w-sm">
+        <h1 className="sr-only">Sign in</h1>
         <div className="mb-6 flex items-center gap-2">
           <span aria-hidden className="size-2 bg-accent" />
           <span className="text-lg font-medium text-fg">Silp</span>
@@ -90,7 +90,7 @@ export function Login() {
                   : "text-fg-2 hover:text-fg"
               }`}
             >
-              {t === "signin" ? "Sign in" : "Register"}
+              {t === "signin" ? "API key" : "Register"}
             </button>
           ))}
         </div>
@@ -132,7 +132,7 @@ export function Login() {
         {tab === "register" && (
           <>
             <p className="mb-5 text-sm text-fg-2">
-              Create your account. Your API key is generated instantly.
+              Create a read-only account. Your API key is generated instantly when demo registration is enabled.
             </p>
 
             {newKey ? (
@@ -145,8 +145,7 @@ export function Login() {
                   Continue to Silp →
                 </Button>
                 <p className="text-xs text-fg-3 text-center">
-                  Also share this key with teammates via Telegram by sending<br/>
-                  <span className="num">/start</span> your key to @silp_ai_bot is not needed — just sign in above.
+                  An admin can change your role on the Team page after you are added.
                 </p>
               </div>
             ) : (
@@ -160,20 +159,6 @@ export function Login() {
                       onChange={(e) => setRegName(e.target.value)}
                       placeholder="e.g. Ravi Kumar"
                     />
-                  )}
-                </Field>
-                <Field label="Role">
-                  {(props) => (
-                    <select
-                      {...props}
-                      value={regRole}
-                      onChange={(e) => setRegRole(e.target.value)}
-                      className="w-full rounded border border-line bg-surface px-3 py-2 text-sm text-fg"
-                    >
-                      <option value="project_manager">Project Manager</option>
-                      <option value="finance">Finance / Accounts</option>
-                      <option value="viewer">Viewer (read-only)</option>
-                    </select>
                   )}
                 </Field>
                 <Button type="submit" variant="primary" loading={regBusy} disabled={!regName.trim()} className="w-full">
