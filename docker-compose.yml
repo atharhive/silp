@@ -108,6 +108,7 @@ services:
       SILP_FORGE_DIR: /data/invented
       SILP_POLICY_FILE: /data/policy.yaml
       SILP_TELEGRAM_MODE: ${SILP_TELEGRAM_MODE:-webhook}
+      SILP_HOST: 0.0.0.0  # Caddy reaches the webhook at bot:8081
     volumes:
       - silp_data:/data
     depends_on:
